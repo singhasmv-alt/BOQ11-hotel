@@ -1,0 +1,2290 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+    <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#1e3a8a">
+    <title>ລະບົບບັນທຶກປະຫວັດການຊື້ວັດສະດຸ, ຄ່າແຮງງານຊ່າງ ແລະ ສະຕັອກ BOQ - ໂຄງການ 11 ຫ້ອງ (v4.1 Updated)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Lao -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Remix Icon -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans Lao"', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans Lao', sans-serif;
+            background-color: #f1f5f9;
+            padding-bottom: 76px; /* Space for mobile bottom nav */
+            -webkit-tap-highlight-color: transparent;
+        }
+        @media (min-width: 768px) {
+            body {
+                padding-bottom: 0;
+            }
+        }
+        input, select, button {
+            font-size: 16px; /* Prevent iOS auto-zoom on input focus */
+        }
+        @media (min-width: 640px) {
+            input, select, button {
+                font-size: inherit;
+            }
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: white !important;
+                padding: 0 !important;
+            }
+            .print-shadow-none {
+                box-shadow: none !important;
+                border: 1px solid #e2e8f0 !important;
+            }
+            .print-full-width {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation / Header (Simplified & Clean) -->
+    <header class="bg-gradient-to-r from-primary-900 via-primary-800 to-primary-700 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                <!-- Project Title & Sync Indicator -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/15 p-2.5 rounded-xl border border-white/20 shrink-0">
+                        <i class="ri-building-2-line text-xl text-blue-200"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="projectTitleInput" 
+                                value="ໂຄງການກໍ່ສ້າງຫ້ອງແຖວ 11 ຫ້ອງ" 
+                                onchange="saveProjectSettings()"
+                                class="bg-transparent border-b border-transparent hover:border-blue-300 focus:border-white focus:outline-none text-base sm:text-lg font-bold text-white w-full max-w-sm truncate transition-colors"
+                                title="ຄລິກເພື່ອແກ້ໄຂຊື່ໂຄງການ">
+                            <span id="cloudStatusBadge" class="inline-flex items-center gap-1 text-[11px] bg-white/15 text-blue-100 px-2.5 py-0.5 rounded-full border border-white/20 shrink-0">
+                                <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                                <span id="cloudStatusText">Offline (ຍັງບໍ່ໄດ້ເຊື່ອມ Google Sheets)</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Clean Primary Menu Buttons -->
+                <div class="flex flex-wrap items-center gap-2 no-print">
+                    <!-- Quick Add Button -->
+                    <button onclick="focusQuickAddForm()" class="bg-emerald-500 hover:bg-emerald-400 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                        <i class="ri-add-circle-line text-base"></i>
+                        <span>+ ບັນທຶກຊື້ / ຄ່າແຮງ</span>
+                    </button>
+
+                    <!-- Google Sheets Sync Button -->
+                    <button onclick="openGoogleSheetsModal()" class="bg-white text-primary-900 hover:bg-blue-50 text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow-sm transition flex items-center gap-1.5">
+                        <i class="ri-google-fill text-emerald-600 text-base"></i>
+                        <span>Google Sheets</span>
+                    </button>
+
+                    <!-- More Tools Dropdown Menu -->
+                    <div class="relative">
+                        <button onclick="toggleMoreMenu()" id="moreMenuBtn" class="bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium px-3 py-2 rounded-xl border border-white/20 transition flex items-center gap-1.5">
+                            <i class="ri-apps-2-line"></i>
+                            <span>ເຄື່ອງມືເພີ່ມ</span>
+                            <i class="ri-arrow-down-s-line"></i>
+                        </button>
+
+                        <!-- Dropdown Content -->
+                        <div id="moreMenuDropdown" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 text-slate-700 z-50">
+                            <button onclick="openCatalogModal(); toggleMoreMenu();" class="w-full px-4 py-2.5 text-left text-xs font-semibold hover:bg-slate-50 flex items-center gap-2.5">
+                                <i class="ri-list-settings-line text-cyan-600 text-base"></i>
+                                <span>ຈັດການລາຍຊື່ວັດສະດຸ/ຄ່າແຮງ</span>
+                            </button>
+                            <button onclick="openBudgetModal(); toggleMoreMenu();" class="w-full px-4 py-2.5 text-left text-xs font-semibold hover:bg-slate-50 flex items-center gap-2.5">
+                                <i class="ri-money-dollar-box-line text-primary-600 text-base"></i>
+                                <span>ຕັ້ງງົບປະມານແຕ່ລະໝວດ</span>
+                            </button>
+                            <div class="my-1 border-t border-slate-100"></div>
+                            <button onclick="exportToCSV(); toggleMoreMenu();" class="w-full px-4 py-2.5 text-left text-xs font-semibold hover:bg-slate-50 flex items-center gap-2.5">
+                                <i class="ri-file-excel-2-line text-emerald-600 text-base"></i>
+                                <span>ສົ່ງອອກ Excel (CSV)</span>
+                            </button>
+                            <button onclick="exportBackupJSON(); toggleMoreMenu();" class="w-full px-4 py-2.5 text-left text-xs font-semibold hover:bg-slate-50 flex items-center gap-2.5">
+                                <i class="ri-download-cloud-2-line text-indigo-600 text-base"></i>
+                                <span>ສຳຮອງຂໍ້ມູນ (JSON)</span>
+                            </button>
+                            <label class="w-full px-4 py-2.5 text-left text-xs font-semibold hover:bg-slate-50 flex items-center gap-2.5 cursor-pointer">
+                                <i class="ri-upload-cloud-2-line text-amber-600 text-base"></i>
+                                <span>ກູ້ຄືນຂໍ້ມູນຈາກ JSON</span>
+                                <input type="file" id="restoreJsonInput" accept=".json" onchange="importBackupJSON(event); toggleMoreMenu();" class="hidden">
+                            </label>
+                            <div class="my-1 border-t border-slate-100"></div>
+                            <button onclick="window.print(); toggleMoreMenu();" class="w-full px-4 py-2.5 text-left text-xs font-semibold hover:bg-slate-50 flex items-center gap-2.5">
+                                <i class="ri-printer-line text-slate-600 text-base"></i>
+                                <span>ພິມລາຍງານ (Print)</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Navigation Tabs (Clean 4-View Switcher) -->
+            <nav class="flex items-center gap-1.5 mt-3 pt-2.5 border-t border-white/15 overflow-x-auto no-print">
+                <button onclick="switchMainView('record')" id="nav-btn-record" class="nav-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-primary-900 shadow-xs flex items-center gap-1.5 shrink-0 transition">
+                    <i class="ri-edit-2-line"></i>
+                    <span>1. ບັນທຶກ & ລາຍການ BOQ</span>
+                </button>
+                <button onclick="switchMainView('history')" id="nav-btn-history" class="nav-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-blue-100 hover:bg-white/10 flex items-center gap-1.5 shrink-0 transition">
+                    <i class="ri-calendar-check-line"></i>
+                    <span>2. ປະຫວັດຊື້ຕາມ ວັນ/ເດືອນ/ປີ</span>
+                </button>
+                <button onclick="switchMainView('summary')" id="nav-btn-summary" class="nav-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-blue-100 hover:bg-white/10 flex items-center gap-1.5 shrink-0 transition">
+                    <i class="ri-pie-chart-2-line"></i>
+                    <span>3. ສະຫຼຸບງົບ & ແບ່ງຈ່າຍ 50/50</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5 print-full-width">
+
+        <!-- Toast / Notification Banner -->
+        <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+        <!-- Compact Top KPI Strip (Always Visible, Easy to Scan) -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200/80 flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-semibold text-slate-500">ຍອດຈ່າຍແລ້ວທັງໝົດ</p>
+                    <h3 id="statGrandTotal" class="text-base sm:text-lg font-bold text-primary-700 mt-0.5">₭0</h3>
+                    <p id="statPerRoomText" class="text-[10px] text-slate-400">ສະເລ່ຍ ₭0 / ຫ້ອງ</p>
+                </div>
+                <div class="w-9 h-9 rounded-xl bg-blue-50 text-primary-600 flex items-center justify-center text-lg shrink-0">
+                    <i class="ri-wallet-3-line"></i>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200/80 flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-semibold text-slate-500">ວັດສະດຸ / ຄ່າແຮງງານ</p>
+                    <div class="text-xs font-bold text-slate-800 mt-0.5">
+                        <span id="statMaterialTotal">₭0</span>
+                    </div>
+                    <div class="text-[11px] font-bold text-amber-700">
+                        ແຮງ: <span id="statLaborTotal">₭0</span>
+                    </div>
+                </div>
+                <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg shrink-0">
+                    <i class="ri-hammer-line"></i>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200/80 flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-semibold text-slate-500">ທ່ານ ສິງຫາ ຈ່າຍ</p>
+                    <h3 id="statPayerSingha" class="text-base sm:text-lg font-bold text-blue-700 mt-0.5">₭0</h3>
+                    <p id="statPayerSinghaCount" class="text-[10px] text-slate-400">0 ລາຍການ</p>
+                </div>
+                <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg shrink-0">
+                    <i class="ri-user-follow-line"></i>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200/80 flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] font-semibold text-slate-500">ທ່ານ ວັນໂນລິດ ຈ່າຍ</p>
+                    <h3 id="statPayerVannolith" class="text-base sm:text-lg font-bold text-emerald-700 mt-0.5">₭0</h3>
+                    <p id="statPayerVannolithCount" class="text-[10px] text-slate-400">0 ລາຍການ</p>
+                </div>
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shrink-0">
+                    <i class="ri-user-star-line"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- VIEW 3: SUMMARY, BUDGET & 50/50 COST SHARING (Hidden by default)      -->
+        <!-- ===================================================================== -->
+        <div id="view-summary" class="hidden space-y-5">
+            <!-- Cost Sharing & Budget Overview -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <!-- 50/50 Cost Sharing -->
+                <div class="lg:col-span-5 bg-white rounded-2xl shadow-xs border border-slate-200/80 p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <i class="ri-scales-3-line text-primary-600 text-lg"></i>
+                                <span>ສະຫຼຸບສັດສ່ວນຜູ້ຮ່ວມທຶນ (50% / 50%)</span>
+                            </h3>
+                        </div>
+                        <div class="space-y-2.5 text-xs text-slate-600 bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                            <div class="flex justify-between">
+                                <span>ຍອດລວມ 2 ທ່ານຈ່າຍຮ່ວມກັນ:</span>
+                                <span id="settleCombinedTotal" class="font-bold text-slate-800">₭0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>ສ່ວນແບ່ງຄົນລະ (50%):</span>
+                                <span id="settleHalfShare" class="font-bold text-primary-700">₭0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>ທ່ານ ສິງຫາ:</span>
+                                <span id="singhaBalanceBadge" class="font-bold text-slate-700">₭0</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>ທ່ານ ວັນໂນລິດ:</span>
+                                <span id="vannolithBalanceBadge" class="font-bold text-slate-700">₭0</span>
+                            </div>
+                            <div class="pt-2.5 border-t border-slate-200 flex items-center justify-between">
+                                <span class="font-semibold text-slate-700">ສະຖານະການຊຳລະຄືນ:</span>
+                                <span id="settleActionText" class="font-bold text-amber-700">ດຸ່ນດ່ຽງກັນແລ້ວ</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Overall BOQ Budget Status -->
+                <div class="lg:col-span-7 bg-white rounded-2xl shadow-xs border border-slate-200/80 p-5 flex flex-col justify-between">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                            <i class="ri-folders-line text-primary-600 text-lg"></i>
+                            <span>ງົບປະມານ BOQ vs ຈ່າຍຈິງ (14 ໝວດວຽກ)</span>
+                        </h3>
+                        <button type="button" onclick="openBudgetModal()" class="text-xs bg-primary-600 hover:bg-primary-700 text-white font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1">
+                            <i class="ri-edit-box-line"></i>
+                            <span>ແກ້ໄຂງົບປະມານ</span>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200/70">
+                        <div>
+                            <span class="text-[11px] text-slate-500 block">ງົບປະມານ BOQ ລວມ:</span>
+                            <span id="summaryBudgetSet" class="text-sm sm:text-base font-bold text-slate-800">₭0</span>
+                        </div>
+                        <div>
+                            <span class="text-[11px] text-slate-500 block">ໃຊ້ຈ່າຍຈິງທັງໝົດ:</span>
+                            <span id="summaryActualSpent" class="text-sm sm:text-base font-bold text-primary-700">₭0</span>
+                        </div>
+                        <div>
+                            <span class="text-[11px] text-slate-500 block">ສະຖານະງົບ:</span>
+                            <span id="summaryBudgetVariance" class="text-sm sm:text-base font-bold text-emerald-600">₭0</span>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <div class="flex justify-between text-xs text-slate-600 mb-1">
+                            <span>ຄວາມຄືບໜ້າລາຍການ BOQ: <strong id="statProgressCount">0 / 0</strong></span>
+                            <span id="statPurchasedLabel">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                            <div id="statProgressBar" class="bg-primary-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 14-Category Cards -->
+            <section class="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-5">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-sm font-bold text-slate-800">ລາຍລະອຽດແຍກຕາມ 14 ໝວດວຽກ (ຄລິກເພື່ອເບິ່ງລາຍການ)</h3>
+                </div>
+                <div id="categorySummaryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </section>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- VIEW 2: PURCHASE HISTORY BY DATE (ວັນທີ/ເດືອນ/ປີ ຊື້ວັດສະດຸມື້ໃດ)     -->
+        <!-- ===================================================================== -->
+        <div id="view-history" class="hidden space-y-5">
+            <section class="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-800 flex items-center gap-2">
+                            <i class="ri-calendar-event-line text-primary-600 text-xl"></i>
+                            <span>ປະຫວັດການຊື້ວັດສະດຸ & ຈ່າຍຄ່າແຮງ ແຍກຕາມ ວັນທີ/ເດືອນ/ປີ</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">ກວດສອບໄດ້ທັນທີວ່າ ວັນທີ/ເດືອນ/ປີ ໃດ ຊື້ວັດສະດຸຫຍັງແດ່, ຈຳນວນເທົ່າໃດ ແລະ ໃຜເປັນຜູ້ຈ່າຍ</p>
+                    </div>
+
+                    <!-- Date & Material Filters for History -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="relative">
+                            <i class="ri-search-line absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+                            <input type="text" id="historySearchInput" oninput="renderDateHistoryView()" placeholder="ຄົ້ນຫາຊື່ວັດສະດຸ..."
+                                class="pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs focus:border-primary-500 focus:outline-none">
+                        </div>
+                        <select id="historyMonthFilter" onchange="renderDateHistoryView()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold focus:border-primary-500 focus:outline-none">
+                            <option value="all">ທຸກເດືອນ / ປີ</option>
+                        </select>
+                        <input type="date" id="historyExactDateFilter" onchange="renderDateHistoryView()" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs focus:border-primary-500 focus:outline-none" title="ເລືອກວັນທີສະເພາະ">
+                        <button onclick="clearHistoryFilters()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                            ລ້າງຕົວກອງ
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Timeline / Grouped by Date Container -->
+                <div id="dateHistoryContainer" class="mt-5 space-y-4">
+                    <!-- Date groups injected via JavaScript -->
+                </div>
+            </section>
+        </div>
+
+        <!-- ===================================================================== -->
+        <!-- VIEW 1: RECORD FORM & MAIN BOQ TABLE (Default Active View)            -->
+        <!-- ===================================================================== -->
+        <div id="view-record" class="space-y-5">
+            <!-- Simplified Add / Edit Form -->
+            <section id="orderFormSection" class="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden no-print">
+                <div class="bg-slate-50 px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <div id="formIconBadge" class="w-7 h-7 rounded-lg bg-primary-600 text-white flex items-center justify-center text-sm">
+                            <i class="ri-add-line text-base"></i>
+                        </div>
+                        <h2 id="formTitle" class="text-sm sm:text-base font-bold text-slate-800">ບັນທຶກການຊື້ວັດສະດຸ / ຄ່າແຮງງານ</h2>
+                    </div>
+                    <button type="button" id="cancelEditBtn" onclick="resetForm()" class="hidden text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold px-3 py-1.5 rounded-lg transition">
+                        ຍົກເລີກການແກ້ໄຂ
+                    </button>
+                </div>
+
+                <form id="orderForm" onsubmit="handleFormSubmit(event)" class="p-5">
+                    <input type="hidden" id="editOrderId" value="">
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
+                        <!-- Date (ວັນທີ/ເດືອນ/ປີ) - Promoted to First Position for Easy Date Entry -->
+                        <div class="lg:col-span-3">
+                            <label class="block text-xs font-bold text-primary-800 mb-1">1. ວັນທີ/ເດືອນ/ປີ ທີ່ຊື້ <span class="text-red-500">*</span></label>
+                            <input type="date" id="dateInput" required
+                                class="w-full rounded-xl border border-primary-300 bg-blue-50/30 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 focus:outline-none">
+                        </div>
+
+                        <!-- Category (ໝວດໝູ່ງານ) -->
+                        <div class="lg:col-span-4">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">2. ໝວດໝູ່ງານ BOQ</label>
+                            <select id="categoryInput" onchange="updateMaterialSuggestionsByCategory()" required
+                                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-primary-500 focus:outline-none">
+                            </select>
+                        </div>
+
+                        <!-- Material / Labor Name -->
+                        <div class="lg:col-span-5">
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="block text-xs font-semibold text-slate-700">3. ຊື່ວັດສະດຸ / ຄ່າແຮງງານ <span class="text-red-500">*</span></label>
+                                <label class="inline-flex items-center gap-1 text-[11px] text-cyan-700 font-semibold cursor-pointer">
+                                    <input type="checkbox" id="saveToCatalogCheckbox" checked class="rounded text-cyan-600">
+                                    <span>ຈຳຊື່ໄວ້</span>
+                                </label>
+                            </div>
+                            <input type="text" id="materialInput" list="materialSuggestions" required
+                                oninput="autoFillUnitFromCatalog()"
+                                placeholder="ພິມ ຫຼື ເລືອກຊື່ວັດສະດຸ..."
+                                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none">
+                            <datalist id="materialSuggestions"></datalist>
+                        </div>
+
+                        <!-- Quantity -->
+                        <div class="lg:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">4. ຈຳນວນຊື້ <span class="text-red-500">*</span></label>
+                            <input type="number" id="qtyInput" step="any" min="0" required placeholder="0"
+                                oninput="calculateLiveTotal()"
+                                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold text-right focus:border-primary-500 focus:outline-none">
+                        </div>
+
+                        <!-- Unit -->
+                        <div class="lg:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">5. ຫົວໜ່ວຍ <span class="text-red-500">*</span></label>
+                            <input type="text" id="unitInput" list="unitSuggestions" required placeholder="ໂຕນ, ເສັ້ນ..."
+                                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none">
+                            <datalist id="unitSuggestions">
+                                <option value="ໂຕນ"><option value="ເສັ້ນ 10 ມ"><option value="ເສັ້ນ 6 ມ"><option value="ເສັ້ນ 4 ມ"><option value="ເສັ້ນ 3 ມ"><option value="ເສັ້ນ"><option value="ມັດ"><option value="ຕົ້ນ"><option value="ຄັນ"><option value="ກິໂລ"><option value="ກ່ອງ"><option value="ມ້ວນ"><option value="ກໍ້"><option value="ກ້ອນ"><option value="ມ²"><option value="ມ"><option value="ໂຕ"><option value="ໃບ"><option value="ຖົງ"><option value="ແຜ່ນ"><option value="ດອກ"><option value="ຊຸດ"><option value="ໜ່ວຍ"><option value="ອັນ"><option value="ຖຽວ"><option value="ຖັງ"><option value="ບານ"><option value="ເຄື່ອງ"><option value="ເໝົາ">
+                            </datalist>
+                        </div>
+
+                        <!-- Unit Price -->
+                        <div class="lg:col-span-3">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">6. ລາຄາຕໍ່ໜ່ວຍ (₭) <span class="text-red-500">*</span></label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-2 text-sm font-bold text-slate-400">₭</span>
+                                <input type="number" id="unitPriceInput" step="any" min="0" required placeholder="0"
+                                    oninput="calculateLiveTotal()"
+                                    class="w-full rounded-xl border border-slate-300 pl-7 pr-3 py-2 text-sm font-bold text-right focus:border-primary-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Payer -->
+                        <div class="lg:col-span-3">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">7. ຜູ້ຈ່າຍເງິນ</label>
+                            <input type="text" id="payerInput" list="payerSuggestions" value="ທ່ານ ສິງຫາ"
+                                class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-primary-500 focus:outline-none">
+                            <datalist id="payerSuggestions">
+                                <option value="ທ່ານ ສິງຫາ">
+                                <option value="ທ່ານ ວັນໂນລິດ">
+                                <option value="ຍັງບໍ່ທັນຈ່າຍ">
+                            </datalist>
+                        </div>
+
+                        <!-- Live Total Box -->
+                        <div class="lg:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">ລາຄາລວມ</label>
+                            <div class="w-full rounded-xl bg-blue-50 border border-blue-200 px-3 py-2 text-sm font-bold text-primary-700 text-right">
+                                <span id="liveTotalDisplay">₭0</span>
+                            </div>
+                        </div>
+
+                        <!-- Collapsible Optional Fields (Used Stock, Status, Note) -->
+                        <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">ສະຖານະ</label>
+                                <select id="statusInput" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs focus:border-primary-500 focus:outline-none">
+                                    <option value="ຊື້ແລ້ວ">ຊື້ແລ້ວ / ຈ່າຍແລ້ວ</option>
+                                    <option value="ຍັງບໍ່ທັນຊື້">ຍັງບໍ່ທັນຊື້ (BOQ)</option>
+                                    <option value="ກຳລັງສັ່ງຊື້">ກຳລັງສັ່ງຊື້ / ມັດຈຳ</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">ເບີກໃຊ້ແລ້ວ (ສະຕັອກ)</label>
+                                <input type="number" id="usedQtyInput" step="any" min="0" value="0"
+                                    class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs text-right focus:border-primary-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">ໝາຍເຫດ / ຮ້ານຄ້າ</label>
+                                <input type="text" id="noteInput" placeholder="ຊື່ຮ້ານ, ງວດຊ່າງ..."
+                                    class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs focus:border-primary-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="lg:col-span-4 flex items-end justify-end gap-2 pt-1">
+                            <button type="button" onclick="resetForm()" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition">
+                                ລ້າງຟອມ
+                            </button>
+                            <button type="submit" id="submitBtn" class="flex-1 bg-primary-600 hover:bg-primary-700 text-white font-bold px-4 py-2 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 text-sm">
+                                <i class="ri-save-3-line"></i>
+                                <span>ບັນທຶກຂໍ້ມູນ</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Main BOQ Table Section -->
+            <section class="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden print-shadow-none">
+                <div class="p-4 sm:p-5 border-b border-slate-200 space-y-3">
+                    <!-- Filter Pills & Grouping Toggle -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 no-print">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" onclick="setStatusTab('all')" id="tab-all"
+                                class="status-tab px-3 py-1.5 rounded-xl text-xs font-bold transition bg-primary-600 text-white">
+                                ທັງໝົດ (<span id="countTabAll">0</span>)
+                            </button>
+                            <button type="button" onclick="setStatusTab('ຊື້ແລ້ວ')" id="tab-purchased"
+                                class="status-tab px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+                                ຊື້/ຈ່າຍແລ້ວ (<span id="countTabPurchased">0</span>)
+                            </button>
+                            <button type="button" onclick="setStatusTab('labor_only')" id="tab-labor"
+                                class="status-tab px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-amber-50 text-amber-800 border border-amber-200/70 hover:bg-amber-100">
+                                ຄ່າແຮງຊ່າງ (<span id="countTabLabor">0</span>)
+                            </button>
+                            <button type="button" onclick="setStatusTab('ຍັງບໍ່ທັນຊື້')" id="tab-pending"
+                                class="status-tab px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+                                ຍັງບໍ່ຊື້ (<span id="countTabPending">0</span>)
+                            </button>
+                            <button type="button" onclick="setStatusTab('in_stock')" id="tab-instock"
+                                class="status-tab px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200">
+                                ມີສະຕັອກ (<span id="countTabInStock">0</span>)
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-xl cursor-pointer select-none">
+                                <input type="checkbox" id="groupByCategoryToggle" checked onchange="renderTable()" class="rounded text-primary-600">
+                                <span>ຈັດກຸ່ມຕາມໝວດ</span>
+                            </label>
+                            <button onclick="restoreDefaultBOQData()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 py-1.5 rounded-xl transition" title="ຣີເຊັດຂໍ້ມູນເລີ່ມຕົ້ນ">
+                                <i class="ri-refresh-line"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Search & Dropdown Filters -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 no-print">
+                        <div class="relative">
+                            <i class="ri-search-line absolute left-3.5 top-2.5 text-slate-400 text-sm"></i>
+                            <input type="text" id="searchInput" oninput="renderTable()" placeholder="ຄົ້ນຫາຊື່ວັດສະດຸ, ວັນທີ (ເຊັ່ນ 7/12/2026)..."
+                                class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:border-primary-500 focus:outline-none">
+                        </div>
+                        <select id="filterCategory" onchange="renderTable()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:border-primary-500 focus:outline-none">
+                            <option value="all">ໝວດໝູ່: ທັງໝົດ 14 ໝວດ</option>
+                        </select>
+                        <select id="filterPayer" onchange="renderTable()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:border-primary-500 focus:outline-none">
+                            <option value="all">ຜູ້ຈ່າຍເງິນ: ທັງໝົດ</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase">
+                                <th class="py-3 px-2.5 text-center w-10">ລ/ດ</th>
+                                <th class="py-3 px-2.5 whitespace-nowrap">ວັນ/ເດືອນ/ປີ</th>
+                                <th class="py-3 px-3">ລາຍການວັດສະດຸ / ຄ່າແຮງງານ</th>
+                                <th class="py-3 px-2.5 text-right">ຈຳນວນ</th>
+                                <th class="py-3 px-2.5 text-right text-amber-700">ໃຊ້ແລ້ວ</th>
+                                <th class="py-3 px-2.5 text-right text-emerald-700">ເຫຼືອ</th>
+                                <th class="py-3 px-2.5 text-center">ຫົວໜ່ວຍ</th>
+                                <th class="py-3 px-2.5 text-right">ລາຄາ/ໜ່ວຍ</th>
+                                <th class="py-3 px-3 text-right">ລາຄາລວມ</th>
+                                <th class="py-3 px-2.5 text-center">ສະຖານະ</th>
+                                <th class="py-3 px-2.5 text-center">ຜູ້ຈ່າຍ</th>
+                                <th class="py-3 px-2.5 text-center no-print">ຈັດການ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="boqTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                        <tfoot class="bg-slate-50 border-t-2 border-slate-300 font-bold text-slate-800">
+                            <tr>
+                                <td colspan="3" class="py-3.5 px-4 text-right text-xs sm:text-sm">ລວມທັງໝົດ:</td>
+                                <td id="tableFooterQty" class="py-3.5 px-2.5 text-right text-primary-700">0</td>
+                                <td id="tableFooterUsed" class="py-3.5 px-2.5 text-right text-amber-700">0</td>
+                                <td id="tableFooterRemain" class="py-3.5 px-2.5 text-right text-emerald-700">0</td>
+                                <td colspan="2" class="py-3.5 px-2.5 text-right text-xs font-normal text-slate-500">ຍອດເງິນລວມ:</td>
+                                <td id="tableFooterTotal" class="py-3.5 px-3 text-right text-sm sm:text-base text-primary-700">₭0</td>
+                                <td colspan="3" class="no-print"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="hidden py-10 px-4 text-center">
+                    <p class="text-sm font-bold text-slate-700">ບໍ່ພົບລາຍການຕາມທີ່ຄົ້ນຫາ</p>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- Mobile Fixed Bottom Navigation Bar (App-like feel on Phones) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 shadow-lg z-40 flex items-center justify-around py-1.5 px-1 no-print">
+        <button onclick="switchMainView('record')" id="mob-nav-record" class="flex flex-col items-center justify-center py-1 px-2 rounded-xl text-primary-700 font-bold flex-1">
+            <i class="ri-file-list-3-line text-xl"></i>
+            <span class="text-[10px] mt-0.5">ລາຍການ BOQ</span>
+        </button>
+        <button onclick="focusQuickAddForm()" class="flex flex-col items-center justify-center -mt-5 bg-emerald-600 text-white w-12 h-12 rounded-full shadow-md border-4 border-white shrink-0">
+            <i class="ri-add-line text-2xl"></i>
+        </button>
+        <button onclick="switchMainView('history')" id="mob-nav-history" class="flex flex-col items-center justify-center py-1 px-2 rounded-xl text-slate-500 font-medium flex-1">
+            <i class="ri-calendar-check-line text-xl"></i>
+            <span class="text-[10px] mt-0.5">ປະຫວັດວັນທີ</span>
+        </button>
+        <button onclick="switchMainView('summary')" id="mob-nav-summary" class="flex flex-col items-center justify-center py-1 px-2 rounded-xl text-slate-500 font-medium flex-1">
+            <i class="ri-pie-chart-2-line text-xl"></i>
+            <span class="text-[10px] mt-0.5">ສະຫຼຸບ 50/50</span>
+        </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- GOOGLE SHEETS CLOUD SYNC MODAL                                        -->
+    <!-- ===================================================================== -->
+    <div id="googleSheetsModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-xl border border-slate-100">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-emerald-50/70 rounded-t-2xl">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
+                        <i class="ri-google-fill text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-800">ເຊື່ອມຕໍ່ & ບັນທຶກຂໍ້ມູນໃສ່ Google Sheets ອັດຕະໂນມັດ</h3>
+                        <p class="text-xs text-slate-500">ບັນທຶກຂໍ້ມູນຂຶ້ນ Google Sheets ທຸກຄັ້ງທີ່ມີການເພີ່ມ ຫຼື ແກ້ໄຂລາຍການ</p>
+                    </div>
+                </div>
+                <button onclick="closeGoogleSheetsModal()" class="text-slate-400 hover:text-slate-700 p-1">
+                    <i class="ri-close-line text-xl"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-4 text-xs text-slate-700">
+                <!-- Web App URL Input -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                    <label class="block font-bold text-slate-800 text-sm">
+                        ລິ້ງ Google Apps Script Web App URL:
+                    </label>
+                    <input type="url" id="googleSheetUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                        class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-mono focus:border-emerald-500 focus:outline-none">
+                    
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <label class="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                            <input type="checkbox" id="autoSyncSheetsCheckbox" checked class="rounded text-emerald-600">
+                            <span>ບັນທຶກຂຶ້ນ Google Sheets ອັດຕະໂນມັດທຸກຄັ້ງທີ່ກົດບັນທຶກ</span>
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="saveGoogleSheetConfig()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl transition flex items-center gap-1.5">
+                                <i class="ri-save-line"></i>
+                                <span>ບັນທຶກການຕັ້ງຄ່າ</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Manual Push / Pull Actions -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button type="button" onclick="syncToGoogleSheets(true)" class="p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/50 hover:bg-emerald-100/70 text-emerald-900 font-bold flex items-center justify-center gap-2 transition">
+                        <i class="ri-upload-cloud-2-line text-lg text-emerald-600"></i>
+                        <span>ສົ່ງຂໍ້ມູນທັງໝົດຂຶ້ນ Google Sheets ດຽວນີ້</span>
+                    </button>
+                    <button type="button" onclick="loadFromGoogleSheets()" class="p-3.5 rounded-xl border border-blue-200 bg-blue-50/50 hover:bg-blue-100/70 text-blue-900 font-bold flex items-center justify-center gap-2 transition">
+                        <i class="ri-download-cloud-2-line text-lg text-blue-600"></i>
+                        <span>ດຶງຂໍ້ມູນຈາກ Google Sheets ມາໃສ່ເວັບ</span>
+                    </button>
+                </div>
+
+                <!-- Easy 3-Step Setup Instructions -->
+                <div class="border border-slate-200 rounded-xl p-4 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-bold text-slate-800 text-sm">ວິທີຕັ້ງຄ່າ Google Sheets (ເຮັດພຽງ 1 ຄັ້ງ):</h4>
+                        <button type="button" onclick="copyAppsScriptCode()" class="bg-slate-800 hover:bg-slate-700 text-white font-semibold px-3 py-1 rounded-lg text-[11px] flex items-center gap-1">
+                            <i class="ri-file-copy-line"></i>
+                            <span>ຄັດລອກໂຄ້ດ Apps Script</span>
+                        </button>
+                    </div>
+                    <ol class="list-decimal list-inside space-y-1 text-slate-600 leading-relaxed">
+                        <li>ເປີດ <strong>Google Sheets</strong> ສ້າງໄຟລ໌ໃໝ່ -> ກົດເມນູ <strong>Extensions (ສ່ວນຂະຫຍາຍ) > Apps Script</strong>.</li>
+                        <li>ລຶບໂຄ້ດເກົ່າອອກ ແລ້ວກົດປຸ່ມ <strong>"ຄັດລອກໂຄ້ດ Apps Script"</strong> ດ້ານເທິງໄປວາງໃສ່ ແລ້ວກົດ Save.</li>
+                        <li>ກົດ <strong>Deploy > New deployment</strong> -> ເລືອກ Type ເປັນ <strong>Web app</strong> -> ຕັ້ງ Who has access ເປັນ <strong>Anyone</strong> -> ກົດ Deploy ແລ້ວນຳເອົາ <strong>Web app URL</strong> ມາວາງໃສ່ຊ່ອງດ້ານເທິງນີ້.</li>
+                    </ol>
+                    <pre id="appsScriptCodeBlock" class="bg-slate-900 text-emerald-300 p-3 rounded-xl text-[11px] overflow-x-auto font-mono leading-relaxed select-all">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var payload = JSON.parse(e.postData.contents);
+  if (payload.action === 'syncAll') {
+    sheet.clear();
+    sheet.appendRow(['ລ/ດ', 'ໝວດໝູ່', 'ວັນ/ເດືອນ/ປີ', 'ລາຍການວັດສະດຸ/ຄ່າແຮງງານ', 'ຈຳນວນ', 'ໃຊ້ແລ້ວ', 'ຄົງເຫຼືອ', 'ຫົວໜ່ວຍ', 'ລາຄາຕໍ່ໜ່ວຍ', 'ລາຄາລວມ', 'ສະຖານະ', 'ຜູ້ຈ່າຍເງິນ', 'ໝາຍເຫດ']);
+    var rows = payload.rows || [];
+    if (rows.length > 0) {
+      sheet.getRange(2, 1, rows.length, rows[0].length).setValues(rows);
+    }
+    return ContentService.createTextOutput(JSON.stringify({status: 'ok', count: rows.length})).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = sheet.getDataRange().getValues();
+  return ContentService.createTextOutput(JSON.stringify({status: 'ok', data: data})).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+                </div>
+            </div>
+
+            <div class="px-6 py-3 border-t border-slate-200 bg-slate-50 rounded-b-2xl flex justify-end">
+                <button onclick="closeGoogleSheetsModal()" class="px-4 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-semibold">ປິດ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Material & Labor Master Catalog Manager Modal -->
+    <div id="catalogModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-xl border border-slate-100">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-cyan-50/50 rounded-t-2xl">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-cyan-600 text-white flex items-center justify-center">
+                        <i class="ri-list-check-2 text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-800">ຈັດການລາຍຊື່ວັດສະດຸ / ຄ່າແຮງງານ</h3>
+                    </div>
+                </div>
+                <button onclick="closeCatalogModal()" class="text-slate-400 hover:text-slate-700 p-1">
+                    <i class="ri-close-line text-xl"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleAddCatalogItem(event)" class="p-4 bg-slate-50 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-3">
+                <div class="sm:col-span-4">
+                    <select id="newCatCategory" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"></select>
+                </div>
+                <div class="sm:col-span-4">
+                    <input type="text" id="newCatMaterial" required placeholder="ຊື່ວັດສະດຸ / ຄ່າແຮງງານ..."
+                        class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+                </div>
+                <div class="sm:col-span-2">
+                    <input type="text" id="newCatUnit" required placeholder="ຫົວໜ່ວຍ"
+                        class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs">
+                </div>
+                <div class="sm:col-span-2">
+                    <button type="submit" class="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-semibold py-2 px-3 rounded-xl text-xs">
+                        + ເພີ່ມ
+                    </button>
+                </div>
+                <div class="sm:col-span-12 flex items-center justify-between pt-1">
+                    <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
+                        <input type="checkbox" id="alsoAddToBoqTable" checked class="rounded text-cyan-600">
+                        <span>ເພີ່ມເຂົ້າຕາຕະລາງ BOQ ຫຼັກພ້ອມກັນ</span>
+                    </label>
+                    <input type="text" id="catalogSearchInput" oninput="renderCatalogList()" placeholder="ຄົ້ນຫາ..."
+                        class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs w-44">
+                </div>
+            </form>
+
+            <div id="catalogListContainer" class="p-4 overflow-y-auto flex-1 space-y-2"></div>
+
+            <div class="px-6 py-3 border-t border-slate-200 bg-slate-50 rounded-b-2xl flex items-center justify-between">
+                <span id="catalogCountLabel" class="text-xs text-slate-500">0 ລາຍຊື່</span>
+                <button onclick="closeCatalogModal()" class="px-4 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-semibold">ປິດ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Budget Setting Modal -->
+    <div id="budgetModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-xl border border-slate-100">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h3 class="text-base font-bold text-slate-800">ກຳນົດງົບປະມານ BOQ ແຕ່ລະໝວດວຽກ (₭)</h3>
+                <button onclick="closeBudgetModal()" class="text-slate-400 hover:text-slate-700 p-1"><i class="ri-close-line text-xl"></i></button>
+            </div>
+            <div id="budgetInputsList" class="p-6 overflow-y-auto space-y-3 flex-1"></div>
+            <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 rounded-b-2xl flex items-center justify-between">
+                <div class="text-xs text-slate-600">
+                    ລວມງົບ: <span id="modalTotalBudgetPreview" class="font-bold text-primary-700 text-sm">₭0</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="closeBudgetModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm">ຍົກເລີກ</button>
+                    <button onclick="saveCategoryBudgets()" class="px-5 py-2 rounded-xl bg-primary-600 text-white text-sm font-semibold">ບັນທຶກ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Modal -->
+    <div id="confirmModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100">
+            <h3 id="modalTitle" class="text-lg font-bold text-slate-800 mb-2">ຢືນຢັນ</h3>
+            <p id="modalMessage" class="text-sm text-slate-600 mb-6">ທ່ານແນ່ໃຈບໍ່?</p>
+            <div class="flex items-center justify-end gap-2.5">
+                <button onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm">ຍົກເລີກ</button>
+                <button id="modalConfirmBtn" class="px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-semibold">ຢືນຢັນ</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Storage Keys
+        const STORAGE_KEY_ORDERS = 'boq_11rooms_master_v5';
+        const STORAGE_KEY_CATALOG = 'boq_11rooms_catalog_v5';
+        const STORAGE_KEY_SETTINGS = 'boq_11rooms_settings_v5';
+        const STORAGE_KEY_BUDGETS = 'boq_11rooms_budgets_v5';
+
+        const BOQ_CATEGORIES = [
+            { id: 'I', name: 'I. ວຽກໂຄງສ້າງ ແລະ ພື້ນຖານ' },
+            { id: 'II', name: 'II. ສຳລັບງານກໍ່-ສາບ' },
+            { id: 'III', name: 'III. ວຽກມຸງຫຼັງຄາ ແລະ ໂຄງເຫຼັກ' },
+            { id: 'IV', name: 'IV. ວຽກປູກະໂລ້ ພື້ນ-ຝາ' },
+            { id: 'V', name: 'V. ວຽກລະບົບໄຟຟ້າ' },
+            { id: 'VI', name: 'VI. ວຽກແຜ່ນຍິບຊຳຕິດເພດານ' },
+            { id: 'VII', name: 'VII. ຄ່າແຮງງານຊ່າງ ແລະ ຄ່າລົດ' },
+            { id: 'VIII', name: 'VIII. ວຽກນ້ຳປະປາ', note: 'ໝາຍເຫດ: ຂໍ້ຕໍ່ທໍ່ນ້ຳເສຍ 2 ນີ້ວ ບໍ່ມີໃນລາຍການ — ຄວນເພີ່ມ ≈ 3 ຂໍ້ງໍ/ຫ້ອງ' },
+            { id: 'VI_2', name: 'VI (2). ອຸປະກອນຕົບແຕ່ງ' },
+            { id: 'VII_2', name: 'VII (2). ອຸປະກອນ' },
+            { id: 'IX', name: 'IX. ເຫຼັກລະບຽງໜ້າບ້ານ' },
+            { id: 'X', name: 'X. ອຸປະກອນເສີມ' },
+            { id: 'XI', name: 'XI. ຄ່າໃຊ້ຈ່າຍແຮງງານ' },
+            { id: 'OTHER', name: 'XII. ລາຍການອື່ນໆ / ເພີ່ມເຕີມ' }
+        ];
+
+        const DEFAULT_CATEGORY_BUDGETS = {
+            'I': 85000000, 'II': 25000000, 'III': 45000000, 'IV': 30000000,
+            'V': 20000000, 'VI': 22000000, 'VII': 30000000, 'VIII': 22000000,
+            'VI_2': 8000000, 'VII_2': 35000000, 'IX': 12000000, 'X': 15000000,
+            'XI': 65000000, 'OTHER': 5000000
+        };
+
+        const DEFAULT_CATALOG_ITEMS = [
+            { id: 'cat-I-1',  category: 'I', material: 'ສີມັງແດງ (ໂຄງສ້າງ, ຄານ, ຕີນເສົາ, ພື້ນ, ລະບຽງ)', defaultUnit: 'ໂຕນ' },
+            { id: 'cat-I-2',  category: 'I', material: 'ເຫຼັກຂໍ້ອ້ອຍ DB10 (ແກນຫຼັກ)', defaultUnit: 'ເສັ້ນ 10 ມ' },
+            { id: 'cat-I-3',  category: 'I', material: 'ລວດມັດເຫຼັກ', defaultUnit: 'ມັດ 15ກິໂລ' },
+            { id: 'cat-I-4',  category: 'I', material: 'ເຫຼັກກົມ RB6 (ເຮັດເຫຼັກປອກ + ຄານເອັນ)', defaultUnit: 'ເສັ້ນ 10 ມ' },
+            { id: 'cat-I-5',  category: 'I', material: 'ເສົາສຳເລັດຮູບ 15x15x4.00 ມ', defaultUnit: 'ຕົ້ນ' },
+            { id: 'cat-I-6',  category: 'I', material: 'ຫີນ 1x2', defaultUnit: 'ຄັນ (6 ລໍ້)' },
+            { id: 'cat-I-7',  category: 'I', material: 'ໄມ້ຄໍ້າເສົາຕັ້ງ', defaultUnit: 'ເສັ້ນ' },
+            { id: 'cat-I-8',  category: 'I', material: 'ໄມ້ 35', defaultUnit: 'ມັດ' },
+            { id: 'cat-I-9',  category: 'I', material: 'ຕະປູ 10 ຕອກໄມ້', defaultUnit: 'ກິໂລ' },
+            { id: 'cat-I-10', category: 'I', material: 'ຕະປູ 6 ຕອກສີມັງ', defaultUnit: 'ກ່ອງ' },
+            { id: 'cat-I-11', category: 'I', material: 'ຕະປູ 6', defaultUnit: 'ເເກັດ' },
+            { id: 'cat-I-12', category: 'I', material: 'ເຫຼັກຕາໜ່າງພື້ນ 4mm 25×2 ມ', defaultUnit: 'ມ້ວນ' },
+            { id: 'cat-I-13', category: 'I', material: 'ຜ້າຢ່າງເທພື້ນ', defaultUnit: 'ກໍ້' },
+            { id: 'cat-I-14', category: 'I', material: 'ທໍ່ນຳ້', defaultUnit: 'ກໍ້' },
+            { id: 'cat-I-15', category: 'I', material: 'ດິນຊາຍ', defaultUnit: 'ຄັນ (6 ລໍ້)' },
+            { id: 'cat-II-1', category: 'II', material: 'ບ໋ອກລົມ ລະບຽງ', defaultUnit: 'ກ້ອນ' },
+            { id: 'cat-II-2', category: 'II', material: 'ດິນຈີ້ 10×19×7.5 ຊມ (ຝາຫ້ອງນ້ຳ)', defaultUnit: 'ກ້ອນ' },
+            { id: 'cat-II-3', category: 'II', material: 'ດິນບ໋ອກ 20ຊມ (ຄານ)', defaultUnit: 'ກ້ອນ' },
+            { id: 'cat-II-4', category: 'II', material: 'ບ໋ອກ 7×19×39 ຊມ (ຝາອື່ນ)', defaultUnit: 'ກ້ອນ' },
+            { id: 'cat-II-5', category: 'II', material: 'ສີມັງຂຽວ (ກໍ່-ສາບ)', defaultUnit: 'ໂຕນ' },
+            { id: 'cat-II-6', category: 'II', material: 'ດິນຊາຍ (ກໍ່-ສາບ)', defaultUnit: 'ຄັນ (6 ລໍ້)' },
+            { id: 'cat-III-1',  category: 'III', material: 'ຫຼັງຄາອາລູຊີ້ງ (21×9 / 25×9 ມ)', defaultUnit: 'ມ²' },
+            { id: 'cat-III-2',  category: 'III', material: 'ຂອບຂ້າງ', defaultUnit: 'ມ' },
+            { id: 'cat-III-3',  category: 'III', material: 'ຮ່າງລິນ', defaultUnit: 'ມ' },
+            { id: 'cat-III-4',  category: 'III', material: 'ນ໋ອດຍຶດຫຼັງຄາ', defaultUnit: 'ໂຕ' },
+            { id: 'cat-III-5',  category: 'III', material: 'ເຫຼັກກ່ອງ 40x80', defaultUnit: 'ເສັ້ນ 6 ມ' },
+            { id: 'cat-III-6',  category: 'III', material: 'ເຫຼັກກ່ອງ 50*100', defaultUnit: 'ເສັ້ນ 6 ມ' },
+            { id: 'cat-III-7',  category: 'III', material: 'ເຫຼັກກ່ອງ 25*25', defaultUnit: 'ເສັ້ນ 6 ມ' },
+            { id: 'cat-III-8',  category: 'III', material: 'ທູບຈອດ', defaultUnit: 'ກ່ອງ' },
+            { id: 'cat-III-9',  category: 'III', material: 'ສາກL4', defaultUnit: 'ເສັ້ນ' },
+            { id: 'cat-III-10', category: 'III', material: 'ໃບຕັດຫຼັກນ້ອຍ', defaultUnit: 'ໃບ' },
+            { id: 'cat-III-11', category: 'III', material: 'ໃບຕັດຫຼັກໃຫຍ່', defaultUnit: 'ໃບ' },
+            { id: 'cat-IV-1', category: 'IV', material: 'ກັນຊືນ ຫ້ອງນ້ຳ', defaultUnit: 'ກກ' },
+            { id: 'cat-IV-2', category: 'IV', material: 'ກະໂລ້ 50x50 ກັນໝື່ນ', defaultUnit: 'ກ່ອງ (4 ແຜ່ນ)' },
+            { id: 'cat-IV-3', category: 'IV', material: 'ຢາແນວ ກາແຂ້ ສີຂາວ ກັນນ້ຳ', defaultUnit: 'ຖົງ' },
+            { id: 'cat-IV-4', category: 'IV', material: 'ປູນກາວ ກາແຂ້', defaultUnit: 'ຖົງ 25 ກກ' },
+            { id: 'cat-IV-5', category: 'IV', material: 'ກະໂລ້ຫ້ອງນ້ຳ 60x30', defaultUnit: 'ແຜ່ນ' },
+            { id: 'cat-V-1',  category: 'V', material: 'ດອກໄຟ LED 9W', defaultUnit: 'ດອກ' },
+            { id: 'cat-V-2',  category: 'V', material: 'ດອກໄຟໂຊ (Decoration Light)', defaultUnit: 'ດອກ' },
+            { id: 'cat-V-3',  category: 'V', material: 'ດອກໄຟຫ້ອງນ້ຳ (ຊຸດ 1)', defaultUnit: 'ດອກ' },
+            { id: 'cat-V-4',  category: 'V', material: 'ດອກໄຟຫ້ອງນ້ຳ (ຊຸດ 2)', defaultUnit: 'ດອກ' },
+            { id: 'cat-V-5',  category: 'V', material: 'ດອກໄຟຫ້ອງນອນ', defaultUnit: 'ດອກ' },
+            { id: 'cat-V-6',  category: 'V', material: 'ທໍ່ຮ້ອຍສາຍໄຟ PVC (ສີເຫຼືອງ)', defaultUnit: 'ເສັ້ນ 3 ມ' },
+            { id: 'cat-V-7',  category: 'V', material: 'ຕູ້ເບຣກເກີ', defaultUnit: 'ຕູ້' },
+            { id: 'cat-V-8',  category: 'V', material: 'ສາຍໄຟ 1x1.5 mm (100 ມ)', defaultUnit: 'ມ້ວນ' },
+            { id: 'cat-V-9',  category: 'V', material: 'ສາຍໄຟ 1x2.5 mm (100 ມ)', defaultUnit: 'ມ້ວນ' },
+            { id: 'cat-V-10', category: 'V', material: 'ສາຍໄຟ 1x4 mm (25 ມ)', defaultUnit: 'ມ້ວນ' },
+            { id: 'cat-V-11', category: 'V', material: 'ປັກໄຟ', defaultUnit: 'ຈຸດ' },
+            { id: 'cat-V-12', category: 'V', material: 'ສະວິກເປີດປິດ 2 ຕາ', defaultUnit: 'ຊຸດ' },
+            { id: 'cat-V-13', category: 'V', material: 'ສະວິກເປີດປິດ 4 ຕາ', defaultUnit: 'ຊຸດ' },
+            { id: 'cat-V-14', category: 'V', material: 'ພັດລົມລະບາຍອາກາດ', defaultUnit: 'ໜ່ວຍ' },
+            { id: 'cat-V-15', category: 'V', material: 'ກອງເກັບສາຍໄຟ', defaultUnit: 'ກ່ອງ' },
+            { id: 'cat-V-16', category: 'V', material: 'CD 2p 20A', defaultUnit: 'ໂຕ' },
+            { id: 'cat-V-17', category: 'V', material: 'CD 2p 16A', defaultUnit: 'ໂຕ' },
+            { id: 'cat-V-18', category: 'V', material: 'CD 2p 32A', defaultUnit: 'ໂຕ' },
+            { id: 'cat-V-19', category: 'V', material: 'ບ໋ອກກອບປັກໄຟ ແລະ ສະວິກໄຟ', defaultUnit: 'ກ່ອງ' },
+            { id: 'cat-VI-1',  category: 'VI', material: 'ແຜ່ນຍິບຊຳ ສີຂຽວ ພາຍນອກ', defaultUnit: 'ແຜ່ນ' },
+            { id: 'cat-VI-2',  category: 'VI', material: 'ແຜ່ນຍິບຊຳ ສີຂາວ', defaultUnit: 'ແຜ່ນ' },
+            { id: 'cat-VI-3',  category: 'VI', material: 'ແຜ່ນສະມາດບອດ Smart Board', defaultUnit: 'ແຜ່ນ' },
+            { id: 'cat-VI-4',  category: 'VI', material: 'ປູນສຽບຮອຍຕໍ່ຍິບຊຳ', defaultUnit: 'ກກ' },
+            { id: 'cat-VI-5',  category: 'VI', material: 'ຕະປູຍຶດຍິບຊຳ', defaultUnit: 'ໂຕ' },
+            { id: 'cat-VI-6',  category: 'VI', material: 'ເສັ້ນໂຄງ C-Line', defaultUnit: 'ເສັ້ນ 3 ມ' },
+            { id: 'cat-VI-7',  category: 'VI', material: 'ກິບລັອກ (Wire Clips)', defaultUnit: 'ໂຕ' },
+            { id: 'cat-VI-8',  category: 'VI', material: 'ເຫຼັກລວດແຂວນ (Hanger Wire)', defaultUnit: 'ຊຸດ' },
+            { id: 'cat-VI-9',  category: 'VI', material: 'ມຸມສັງກະສີ (ມຸມ L)', defaultUnit: 'ເສັ້ນ 3 ມ' },
+            { id: 'cat-VI-10', category: 'VI', material: 'ໂຄງຫຼັກ (Main Channel)', defaultUnit: 'ເສັ້ນ 3 ມ' },
+            { id: 'cat-VI-11', category: 'VI', material: 'ຜ້າເທບຕິດຮອຍຕໍ່', defaultUnit: 'ມ້ວນ 90 ມ' },
+            { id: 'cat-VII-1', category: 'VII', material: 'ຝາປິດບໍ່ນ້ຳເສຍ', defaultUnit: 'ອັນ' },
+            { id: 'cat-VII-2', category: 'VII', material: 'ຄ່າລົດ', defaultUnit: 'ຖຽວ' },
+            { id: 'cat-VII-3', category: 'VII', material: 'ຝາກັນກິ່ນ', defaultUnit: 'ອັນ' },
+            { id: 'cat-VII-4', category: 'VII', material: 'ຫ້ອງບໍ່ພັກນ້ຳເສຍ', defaultUnit: 'ຖັງ' },
+            { id: 'cat-VIII-1',  category: 'VIII', material: 'PVC ທໍ່ນ້ຳດີ 1/2 ນີ້ວ (18 ມມ)', defaultUnit: 'ເສັ້ນ 4 ມ' },
+            { id: 'cat-VIII-2',  category: 'VIII', material: 'PVC ທໍ່ນ້ຳເສຍ 2 ນີ້ວ', defaultUnit: 'ເສັ້ນ 4 ມ' },
+            { id: 'cat-VIII-3',  category: 'VIII', material: 'PVC ທໍ່ສ້ວມ 4 ນີ້ວ (100 ມມ) ຊື່', defaultUnit: 'ເສັ້ນ 4 ມ' },
+            { id: 'cat-VIII-4',  category: 'VIII', material: 'ຂໍ້ຊື່35 ມມ', defaultUnit: 'ໂຕ' },
+            { id: 'cat-VIII-5',  category: 'VIII', material: 'ຂໍ້ງໍ 35 ມມ', defaultUnit: 'ໂຕ' },
+            { id: 'cat-VIII-6',  category: 'VIII', material: 'ຂໍ້ງໍ 90° 100 ມມ', defaultUnit: 'ໂຕ' },
+            { id: 'cat-VIII-7',  category: 'VIII', material: 'ຂໍ້ງໍ 90° 18 ມມ', defaultUnit: 'ໂຕ' },
+            { id: 'cat-VIII-9',  category: 'VIII', material: 'ຂໍ້ 3 ທາງ 100 ມມ', defaultUnit: 'ໂຕ' },
+            { id: 'cat-VIII-10', category: 'VIII', material: 'ຂໍ້ 3 ທາງ 25 ມມ', defaultUnit: 'ໂຕ' },
+            { id: 'cat-VIII-11', category: 'VIII', material: 'ຂໍ້ 3 ທາງ 18 ມມ', defaultUnit: 'ໂຕ' },
+            { id: 'cat-VIII-12', category: 'VIII', material: 'ຂໍ້ງໍເກາະທອງເຫຼືອງ ນ້ຳດີ', defaultUnit: 'ໂຕ' },
+            { id: 'cat-VIII-13', category: 'VIII', material: 'ດັກກັນກິ່ນເໝັນ', defaultUnit: 'ໂຕ' },
+            { id: 'cat-VIII-14', category: 'VIII', material: 'ກ໋ອກສົ່ງນ້ຳ', defaultUnit: 'ໂຕ' },
+            { id: 'cat-VIII-15', category: 'VIII', material: 'ທໍ່ສົ່ງນ້ຳດີ 25 ມມ', defaultUnit: 'ເສັ້ນ 4 ມ' },
+            { id: 'cat-VIII-16', category: 'VIII', material: 'ກ໋ອກຊິ້ດວິດ', defaultUnit: 'ໂຕ' },
+            { id: 'cat-VIII-17', category: 'VIII', material: 'ສຸຂາ', defaultUnit: 'ຊຸດ' },
+            { id: 'cat-VIII-18', category: 'VIII', material: 'ອ່າງລ້າງມື', defaultUnit: 'ຊຸດ' },
+            { id: 'cat-VIII-19', category: 'VIII', material: 'ກ໋ອກອາບນ້ຳຟັກບົວ', defaultUnit: 'ຊຸດ' },
+            { id: 'cat-VIII-20', category: 'VIII', material: 'ກ໊ອກເປີດນ້ຳ 2 ທາງ', defaultUnit: 'ໂຕ' },
+            { id: 'cat-VIII-21', category: 'VIII', material: 'ກ໋ອກເປີດນ້ຳໃສ່ຖັງວິດ ແລະ ນ້ຳວິດ', defaultUnit: 'ໂຕ' },
+            { id: 'cat-VIII-22', category: 'VIII', material: 'ກ໋ອກອ່າງລ້າງຖ້ວຍ', defaultUnit: 'ໂຕ' },
+            { id: 'cat-VIII-23', category: 'VIII', material: 'ກ໋ອກເປີດນ້ຳ', defaultUnit: 'ໂຕ' },
+            { id: 'cat-VIII-24', category: 'VIII', material: 'ອ່າງລ້າງຖ້ວຍ', defaultUnit: 'ຊຸດ' },
+            { id: 'cat-VI2-1', category: 'VI_2', material: 'ແຜ່ນລະແນງ', defaultUnit: 'ມ²' },
+            { id: 'cat-VI2-2', category: 'VI_2', material: 'ກາວຕິດແຜ່ນລະແນງ', defaultUnit: 'ຫຼອດ' },
+            { id: 'cat-VI2-3', category: 'VI_2', material: 'ຂອບລະແໜງ ສີໄມ້ L-Trim', defaultUnit: 'ເສັ້ນ' },
+            { id: 'cat-VII2-1',  category: 'VII_2', material: 'ປະຕູຫຼັງຫ້ອງ', defaultUnit: 'ບານ' },
+            { id: 'cat-VII2-2',  category: 'VII_2', material: 'ປະຕູຫ້ອງ (ໜ້າ)', defaultUnit: 'ບານ' },
+            { id: 'cat-VII2-3',  category: 'VII_2', material: 'ປະຕູຫ້ອງນ້ຳ', defaultUnit: 'ບານ' },
+            { id: 'cat-VII2-4',  category: 'VII_2', material: 'ປະຕູຫ້ອງນອນ', defaultUnit: 'ບານ' },
+            { id: 'cat-VII2-5',  category: 'VII_2', material: 'ປ່ອງຢ້ຽມ', defaultUnit: 'ຊຸດ' },
+            { id: 'cat-VII2-6',  category: 'VII_2', material: 'ສີພາຍນອກ TOA 4 Seasons', defaultUnit: 'ຖັງ' },
+            { id: 'cat-VII2-7',  category: 'VII_2', material: 'ສີພາຍນອກ/ເພດານ TOA 4 Seasons', defaultUnit: 'ຖັງ' },
+            { id: 'cat-VII2-8',  category: 'VII_2', material: 'ສີພາຍໃນ TOA 4 Seasons', defaultUnit: 'ຖັງ' },
+            { id: 'cat-VII2-9',  category: 'VII_2', material: 'ສະນິມເຫຼັກ', defaultUnit: 'ຖັງ' },
+            { id: 'cat-VII2-10', category: 'VII_2', material: 'ທາສີເຫຼັກ (2 ຊັ້ນ)', defaultUnit: 'ຖັງ' },
+            { id: 'cat-IX-1', category: 'IX', material: 'ເຫຼັກກ່ອງ 1x1 ໜາ 1.5 ມມ', defaultUnit: 'ເສັ້ນ 6 ມ' },
+            { id: 'cat-IX-2', category: 'IX', material: 'ເຫຼັກກ່ອງ 2x1 ໜາ 1.2 ມມ', defaultUnit: 'ເສັ້ນ 6 ມ' },
+            { id: 'cat-X-1', category: 'X', material: 'ລູກກິງ', defaultUnit: 'ອັນ' },
+            { id: 'cat-X-2', category: 'X', material: 'ທູບຈອດເຫຼັກ (ຫຼັກດິນ)', defaultUnit: 'ແທ່ງ' },
+            { id: 'cat-X-3', category: 'X', material: 'ລໍ້ຊາຍ', defaultUnit: 'ຄັນ' },
+            { id: 'cat-X-4', category: 'X', material: 'ເຄື່ອງເຮັດນ້ຳອຸ່ນ', defaultUnit: 'ເຄື່ອງ' },
+            { id: 'cat-X-5', category: 'X', material: 'ແອ', defaultUnit: 'ເຄື່ອງ' },
+            { id: 'cat-XI-1',  category: 'XI', material: 'ຄ່າແລ່ນໄຟ', defaultUnit: 'ເໝົາ' },
+            { id: 'cat-XI-2',  category: 'XI', material: 'ຄ່າກໍຄານດິນ ຫ້ອງ', defaultUnit: 'ເໝົາ' },
+            { id: 'cat-XI-3',  category: 'XI', material: 'ຄ່າເເລ່ນນຳ້', defaultUnit: 'ເໝົາ' },
+            { id: 'cat-XI-4',  category: 'XI', material: 'ຄ່າເເຮງຕັ້ງເສົາ ເຮັດໂຄງສ້າງຫ້ອງ', defaultUnit: 'ຕົ້ນ' },
+            { id: 'cat-XI-5',  category: 'XI', material: 'ເທພື້ນ', defaultUnit: 'ເໝົາ' },
+            { id: 'cat-XI-6',  category: 'XI', material: 'ມຸງຫຼັງຄາ', defaultUnit: 'ເໝົາ' },
+            { id: 'cat-XI-7',  category: 'XI', material: 'ກໍ-ໂບກ', defaultUnit: 'ເໝົາ' },
+            { id: 'cat-XI-8',  category: 'XI', material: 'ວາງທໍ່ນຳ້', defaultUnit: 'ເໝົາ' },
+            { id: 'cat-XI-9',  category: 'XI', material: 'ຕິດກະໂລ້ຫ້ອງນຳ້ ເເລະສຸຂາພັນອື່ນ', defaultUnit: 'ເໝົາ' },
+            { id: 'cat-XI-10', category: 'XI', material: 'ຕິດກະໂລ້ຫ້ອງ', defaultUnit: 'ເໝົາ' },
+            { id: 'cat-XI-11', category: 'XI', material: 'ຂຸດທໍນຳ້ເສຍ', defaultUnit: 'ເໝົາ' },
+            { id: 'cat-XI-12', category: 'XI', material: 'ໄມ້ເພດານ', defaultUnit: 'ເໝົາ' },
+            { id: 'cat-XI-13', category: 'XI', material: 'ເພດານ', defaultUnit: 'ເໝົາ' },
+            { id: 'cat-XI-14', category: 'XI', material: 'ທ່າສີີ', defaultUnit: 'ເໝົາ' },
+            { id: 'cat-XI-15', category: 'XI', material: 'ເທຄານລະບຽງ', defaultUnit: 'ເໝົາ' },
+            { id: 'cat-XI-16', category: 'XI', material: 'ກໍ່ຄານລະບຽງ', defaultUnit: 'ເໝົາ' }
+        ];
+
+        const actual71PurchasedRecords = [
+            { id: 'rec-1',  category: 'II',    date: '13/11/2026', material: 'ສີມັງຂຽວ (ກໍ່-ສາບ)', qty: 2, usedQty: 2, unit: 'ໂຕ້ນ', unitPrice: 1800000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-2',  category: 'I',     date: '9/11/2026',  material: 'ໄມ້ແປ້ນ 2,50ມ', qty: 8, usedQty: 8, unit: 'ອັນ', unitPrice: 150000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-3',  category: 'I',     date: '9/11/2026',  material: 'ສີມັງແດງ (ໂຄງສ້າງ, ຄານ, ຕີນເສົາ, ພື້ນ, ລະບຽງ)', qty: 1, usedQty: 1, unit: 'ໂຕ້ນ', unitPrice: 1950000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-4',  category: 'I',     date: '9/11/2026',  material: 'ໄມ້ແປ້ນໜ້າ', qty: 15, usedQty: 15, unit: 'ອັນ', unitPrice: 200000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-5',  category: 'I',     date: '10/11/2026', material: 'ເຫຼັກຂໍ້ອ້ອຍ DB10 (ແກນຫຼັກ)', qty: 50, usedQty: 50, unit: 'ເສັ້ນ', unitPrice: 105000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-6',  category: 'I',     date: '10/11/2026', material: 'ລວດມັດເຫຼັກ', qty: 20, usedQty: 15, unit: 'ກິໂລ', unitPrice: 20000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-7',  category: 'I',     date: '10/11/2026', material: 'ເຫຼັກກົມ RB6 (ເຮັດເຫຼັກປອກ + ຄານເອັນ)', qty: 50, usedQty: 50, unit: 'ເສັ້ນ', unitPrice: 45000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-8',  category: 'I',     date: '12/11/2026', material: 'ເສົາສຳເລັດຮູບ 15x15x4.00 ມ', qty: 21, usedQty: 21, unit: 'ຕົ້ນ', unitPrice: 520000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-9',  category: 'I',     date: '10/11/2026', material: 'ຫີນ 1x2', qty: 2, usedQty: 2, unit: 'ຄັນ', unitPrice: 1900000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-10', category: 'I',     date: '10/11/2026', material: 'ດິນຊາຍ (ໂຄງສ້າງ)', qty: 2, usedQty: 2, unit: 'ຄັນ', unitPrice: 1000000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-11', category: 'II',    date: '9/11/2026',  material: 'ປູນຂາວ', qty: 1, usedQty: 1, unit: 'ຖົງ', unitPrice: 20000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-12', category: 'I',     date: '9/11/2026',  material: 'ຕະປູ 10 ຕອກໄມ້', qty: 2, usedQty: 2, unit: 'ກິໂລ', unitPrice: 60000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-13', category: 'I',     date: '9/11/2026',  material: 'ຕະປູ 6 ຕອກສີມັງ', qty: 1, usedQty: 1, unit: 'ກ່ອງ', unitPrice: 160000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-14', category: 'I',     date: '10/11/2026', material: 'ຕະປູ 6', qty: 1, usedQty: 1, unit: 'ກ່ອງ', unitPrice: 50000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-15', category: 'VII',   date: '11/11/2026', material: 'ລົດຈົກ (ຄ່າລົດ/ເຄື່ອງຈັກ)', qty: 1, usedQty: 1, unit: 'ຄັນ', unitPrice: 3000000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-16', category: 'X',     date: '10/11/2026', material: 'ລໍ້ຊາຍ', qty: 1, usedQty: 0, unit: 'ຄັນ', unitPrice: 340000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: 'ອຸປະກອນປະຈຳໜ້າງານ' },
+            { id: 'rec-17', category: 'II',    date: '12/11/2026', material: 'ດິນບ໋ອກ ຂະໜາດ 15*19*39ຊມ', qty: 600, usedQty: 600, unit: 'ກ້ອນ', unitPrice: 9000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-18', category: 'I',     date: '11/11/2026', material: 'ຜ້າຢ່າງເທພື້ນ', qty: 1, usedQty: 1, unit: 'ກໍ້', unitPrice: 100000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-19', category: 'I',     date: '9/11/2026',  material: 'ທໍ່ນຳ້ (ທໍ່ຢາງ 30ຊມ)', qty: 1, usedQty: 1, unit: 'ກໍ້', unitPrice: 300000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-20', category: 'I',     date: '12/11/2026', material: 'ໄມ້ຄໍ້າເສົາຕັ້ງ', qty: 50, usedQty: 50, unit: 'ຕົ້ນ', unitPrice: 23000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-21', category: 'I',     date: '9/11/2026',  material: 'ໄມ້ 35', qty: 2, usedQty: 2, unit: 'ກ້ອນ', unitPrice: 100000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-22', category: 'I',     date: '17/11/2026', material: 'ດິນຊາຍ (ໂຄງສ້າງ)', qty: 21, usedQty: 18, unit: 'ຄັນ', unitPrice: 750000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-23', category: 'I',     date: '30/11/2026', material: 'ລົດສີມັງເທພື້ນ', qty: 3, usedQty: 3, unit: 'ຄັນ', unitPrice: 7560000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ວັນໂນລິດ', note: '' },
+            { id: 'rec-24', category: 'VII',   date: '30/11/2026', material: 'ລົດນຳ້ (ຄ່າລົດ)', qty: 2, usedQty: 2, unit: 'ຄັນ', unitPrice: 700000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ວັນໂນລິດ', note: '' },
+            { id: 'rec-25', category: 'I',     date: '18/11/2026', material: 'ເຫຼັກຂໍ້ອ້ອຍ DB10 (ແກນຫຼັກ)', qty: 17, usedQty: 17, unit: 'ເສັ້ນ', unitPrice: 105000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-26', category: 'I',     date: '18/11/2026', material: 'ເຫຼັກກົມ RB6 (ເຮັດເຫຼັກປອກ + ຄານເອັນ)', qty: 10, usedQty: 10, unit: 'ເສັ້ນ', unitPrice: 30000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-27', category: 'II',    date: '21/11/2026', material: 'ດິນຊາຍ (ກໍ່-ສາບ)', qty: 4, usedQty: 3, unit: 'ຄັນ', unitPrice: 750000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-28', category: 'II',    date: '19/11/2026', material: 'ບ໋ອກ 7×19×39 ຊມ (ຝາອື່ນ)', qty: 250, usedQty: 250, unit: 'ກ້ອນ', unitPrice: 4500, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-29', category: 'II',    date: '19/11/2026', material: 'ດິນບ໋ອກ ຂະໜາດ 15*19*39ຊມ', qty: 100, usedQty: 100, unit: 'ກ້ອນ', unitPrice: 9000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-30', category: 'II',    date: '20/11/2026', material: 'ບ໋ອກ 7×19×39 ຊມ (ຝາອື່ນ)', qty: 500, usedQty: 400, unit: 'ກ້ອນ', unitPrice: 4500, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-31', category: 'VIII',  date: '21/11/2026', material: 'ຂໍ້ງໍ 90° 100 ມມ', qty: 6, usedQty: 4, unit: 'ອັນ', unitPrice: 90000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-32', category: 'VIII',  date: '21/11/2026', material: 'PVC ທໍ່ສ້ວມ 4 ນີ້ວ (100 ມມ) ຊື່', qty: 3, usedQty: 3, unit: 'ອັນ', unitPrice: 380000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-33', category: 'VIII',  date: '21/11/2026', material: 'ຂໍ້ງໍ 35 ມມ', qty: 12, usedQty: 8, unit: 'ອັນ', unitPrice: 15000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-34', category: 'VIII',  date: '21/11/2026', material: 'ຂໍ້ຊື່ 35 ມມ', qty: 4, usedQty: 2, unit: 'ອັນ', unitPrice: 130000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-35', category: 'VIII',  date: '21/11/2026', material: 'ກາວທໍ່ຢາງ ໃຫຍ່', qty: 1, usedQty: 0, unit: 'ກ່ອງ', unitPrice: 420000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-36', category: 'I',     date: '21/11/2026', material: 'ຜ້າຢ່າງເທພື້ນ', qty: 2, usedQty: 2, unit: 'ກໍ້', unitPrice: 100000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-37', category: 'I',     date: '21/11/2026', material: 'ເຫຼັກຕາໜ່າງພື້ນ 4mm 25×2 ມ', qty: 2, usedQty: 2, unit: 'ກໍ້', unitPrice: 1300000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-38', category: 'I',     date: '27/11/2026', material: 'ສີມັງແດງ (ໂຄງສ້າງ, ຄານ, ຕີນເສົາ, ພື້ນ, ລະບຽງ)', qty: 0.5, usedQty: 0.5, unit: 'ຖົງ', unitPrice: 1850000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-39', category: 'II',    date: '27/11/2026', material: 'ສີມັງຂຽວ (ກໍ່-ສາບ)', qty: 0.5, usedQty: 0.5, unit: 'ຖົງ', unitPrice: 1800000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-40', category: 'II',    date: '26/11/2026', material: 'ດິນຊາຍ (ກໍ່-ສາບ)', qty: 1, usedQty: 1, unit: 'ຄັນ', unitPrice: 750000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-41', category: 'III',   date: '27/11/2026', material: 'ເຫຼັກກ່ອງ 40x80', qty: 40, usedQty: 30, unit: 'ເສັ້ນ', unitPrice: 196000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ວັນໂນລິດ', note: '' },
+            { id: 'rec-42', category: 'III',   date: '27/11/2026', material: 'ເຫຼັກກ່ອງ 50*100', qty: 11, usedQty: 11, unit: 'ເສັ້ນ', unitPrice: 248000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ວັນໂນລິດ', note: '' },
+            { id: 'rec-43', category: 'III',   date: '27/11/2026', material: 'ເຫຼັກກ່ອງ 25*25', qty: 40, usedQty: 25, unit: 'ເສັ້ນ', unitPrice: 90000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ວັນໂນລິດ', note: '' },
+            { id: 'rec-44', category: 'III',   date: '27/11/2026', material: 'ໃບຕັດຫຼັກໃຫຍ່', qty: 4, usedQty: 2, unit: 'ເສັ້ນ', unitPrice: 45000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ວັນໂນລິດ', note: '' },
+            { id: 'rec-45', category: 'III',   date: '27/11/2026', material: 'ທູບຈອດ', qty: 5, usedQty: 3, unit: 'ເສັ້ນ', unitPrice: 50000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ວັນໂນລິດ', note: '' },
+            { id: 'rec-46', category: 'III',   date: '27/11/2026', material: 'ໃບຕັດຫຼັກນ້ອຍ', qty: 10, usedQty: 5, unit: 'ເສັ້ນ', unitPrice: 5000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ວັນໂນລິດ', note: '' },
+            { id: 'rec-47', category: 'III',   date: '27/11/2026', material: 'ສາກL4', qty: 1, usedQty: 1, unit: 'ເສັ້ນ', unitPrice: 255000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ວັນໂນລິດ', note: '' },
+            { id: 'rec-48', category: 'VII',   date: '27/11/2026', material: 'ຫ້ອງບໍ່ພັກນ້ຳເສຍ (ແທ່ງນ້ຳສ້າງ 80ຊມ)', qty: 36, usedQty: 36, unit: 'ອັນ', unitPrice: 280000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-49', category: 'VII',   date: '27/11/2026', material: 'ຝາປິດບໍ່ນ້ຳເສຍ (80ຊມ)', qty: 9, usedQty: 9, unit: 'ອັນ', unitPrice: 280000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-50', category: 'VII',   date: '1/12/2026',  material: 'ຝາກັນກິ່ນ (ກັນກິ່ນນ້ຳສ້າງ)', qty: 3, usedQty: 3, unit: 'ອັນ', unitPrice: 280000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-51', category: 'VIII',  date: '1/12/2026',  material: 'ຂໍ້ງໍ 90° 100 ມມ', qty: 6, usedQty: 4, unit: 'ອັນ', unitPrice: 90000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-53', category: 'VII',   date: '5/12/2026',  material: 'ຖານກັນກິ່ນ', qty: 5, usedQty: 5, unit: 'ອັນ', unitPrice: 160000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-54', category: 'VII',   date: '7/12/2026',  material: 'ຫ້ອງບໍ່ພັກນ້ຳເສຍ (ແທ່ງນ້ຳສ້າງ 80ຊມ)', qty: 28, usedQty: 20, unit: 'ອັນ', unitPrice: 280000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-55', category: 'VII',   date: '7/12/2026',  material: 'ຝາປິດບໍ່ນ້ຳເສຍ (80ຊມ)', qty: 7, usedQty: 5, unit: 'ອັນ', unitPrice: 280000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-56', category: 'VII',   date: '7/12/2026',  material: 'ຝາກັນກິ່ນ (ກັນກິ່ນນ້ຳສ້າງ)', qty: 2, usedQty: 2, unit: 'ອັນ', unitPrice: 280000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-57', category: 'III',   date: '7/12/2026',  material: 'ໄມ້ປ້ານລົມ ໜ້າ20', qty: 18, usedQty: 0, unit: 'ກ່ອງ', unitPrice: 220000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-58', category: 'III',   date: '7/12/2026',  material: 'ຂອບຂ້າງ (ຂອບຫຼັງຄາ ໄມ້ເຊີລ້າ)', qty: 15, usedQty: 0, unit: 'ກ່ອງ', unitPrice: 95000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-59', category: 'VII_2', date: '7/12/2026',  material: 'ທາສີເຫຼັກ (2 ຊັ້ນ) ນ້ອຍ', qty: 1, usedQty: 0, unit: 'ກ່ອງ', unitPrice: 120000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-60', category: 'III',   date: '7/12/2026',  material: 'ນ໋ອດຍຶດຫຼັງຄາ (ນ໋ອດຍິງຂອບຂ້າງ)', qty: 2, usedQty: 0, unit: 'ກ່ອງ', unitPrice: 50000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-61', category: 'III',   date: '7/12/2026',  material: 'ເຫຼັກກ່ອງ 25*25', qty: 16, usedQty: 0, unit: 'ອັນ', unitPrice: 110000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-62', category: 'I',     date: '7/12/2026',  material: 'ເຫຼັກຂໍ້ອ້ອຍ DB10 (ແກນຫຼັກ)', qty: 50, usedQty: 20, unit: 'ເສັ້ນ', unitPrice: 105000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-63', category: 'I',     date: '7/12/2026',  material: 'ເຫຼັກກົມ RB6 (ເຮັດເຫຼັກປອກ + ຄານເອັນ)', qty: 45, usedQty: 15, unit: 'ເສັ້ນ', unitPrice: 28000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-64', category: 'X',     date: '7/12/2026',  material: 'ແປງທາສີ', qty: 1, usedQty: 0, unit: 'ອັນ', unitPrice: 10000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-65', category: 'VIII',  date: '7/12/2026',  material: 'ຂໍ້ງໍ 90° 100 ມມ', qty: 1, usedQty: 0, unit: 'ອັນ', unitPrice: 250000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-66', category: 'VIII',  date: '7/12/2026',  material: 'PVC ທໍ່ສ້ວມ 4 ນີ້ວ (100 ມມ) ຊື່', qty: 4, usedQty: 0, unit: 'ອັນ', unitPrice: 85000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-67', category: 'VII',   date: '7/12/2026',  material: 'ລົດຈົກ (ຄ່າລົດ/ເຄື່ອງຈັກ)', qty: 1, usedQty: 1, unit: 'ຄັນ', unitPrice: 3000000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-68', category: 'I',     date: '7/12/2026',  material: 'ສີມັງແດງ (ໂຄງສ້າງ, ຄານ, ຕີນເສົາ, ພື້ນ, ລະບຽງ)', qty: 1, usedQty: 0, unit: 'ໂຕ້ນ', unitPrice: 1850000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ສິງຫາ', note: '' },
+            { id: 'rec-69', category: 'III',   date: '3/12/2026',  material: 'ເຫຼັກກ່ອງ 50*100', qty: 12, usedQty: 0, unit: 'ເສັ້ນ', unitPrice: 248000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ວັນໂນລິດ', note: '' },
+            { id: 'rec-70', category: 'III',   date: '3/12/2026',  material: 'ເຫຼັກກ່ອງ 25*25', qty: 3, usedQty: 0, unit: 'ເສັ້ນ', unitPrice: 196000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ວັນໂນລິດ', note: '' },
+            { id: 'rec-71', category: 'III',   date: '3/12/2026',  material: 'ເຫຼັກກ່ອງ 40x80', qty: 10, usedQty: 0, unit: 'ເສັ້ນ', unitPrice: 90000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ວັນໂນລິດ', note: '' },
+            { id: 'rec-72', category: 'VII',   date: '3/12/2026',  material: 'ຄ່າລົດ (ລາຍການທີ 72)', qty: 1, usedQty: 1, unit: 'ຄັນ', unitPrice: 350000, status: 'ຊື້ແລ້ວ', payer: 'ທ່ານ ວັນໂນລິດ', note: 'ກວດສອບຊື່ວັດສະດຸເພີ່ມເຕີມ' }
+        ];
+
+        // App State
+        let orders = [];
+        let catalogItems = [];
+        let categoryBudgets = {};
+        let activeStatusTab = 'all';
+        let activeMainView = 'record';
+        let settings = {
+            projectTitle: 'ໂຄງການກໍ່ສ້າງຫ້ອງແຖວ 11 ຫ້ອງ',
+            googleSheetUrl: '',
+            autoSyncSheets: true
+        };
+        let pendingModalAction = null;
+
+        function buildInitialFullBOQDataset(currentCatalog) {
+            const dataset = JSON.parse(JSON.stringify(actual71PurchasedRecords));
+            const purchasedNamesLower = new Set(dataset.map(d => d.material.toLowerCase().trim()));
+
+            currentCatalog.forEach((catItem, idx) => {
+                const nameLower = catItem.material.toLowerCase().trim();
+                const alreadyExists = [...purchasedNamesLower].some(pName => 
+                    pName === nameLower || pName.startsWith(nameLower) || nameLower.startsWith(pName)
+                );
+
+                if (!alreadyExists) {
+                    dataset.push({
+                        id: 'boq-pending-' + (idx + 1),
+                        category: catItem.category,
+                        date: '-',
+                        material: catItem.material,
+                        qty: 0,
+                        usedQty: 0,
+                        unit: catItem.defaultUnit,
+                        unitPrice: 0,
+                        status: 'ຍັງບໍ່ທັນຊື້',
+                        payer: 'ຍັງບໍ່ທັນຈ່າຍ',
+                        note: ''
+                    });
+                }
+            });
+            return dataset;
+        }
+
+        window.onload = function () {
+            populateCategoryDropdowns();
+            loadData();
+            applySettingsUI();
+            setDefaultTodayDate();
+            updateMaterialSuggestionsByCategory();
+            renderAll();
+        };
+
+        // Main View Switcher (1. Record/BOQ, 2. History by Date, 3. Summary/Budget)
+        function switchMainView(viewName) {
+            activeMainView = viewName;
+            ['record', 'history', 'summary'].forEach(v => {
+                const el = document.getElementById('view-' + v);
+                const btn = document.getElementById('nav-btn-' + v);
+                const mobBtn = document.getElementById('mob-nav-' + v);
+                if (v === viewName) {
+                    el.classList.remove('hidden');
+                    btn.className = 'nav-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-primary-900 shadow-xs flex items-center gap-1.5 shrink-0 transition';
+                    if (mobBtn) mobBtn.className = 'flex flex-col items-center justify-center py-1 px-2 rounded-xl text-primary-700 font-bold flex-1 bg-blue-50/70';
+                } else {
+                    el.classList.add('hidden');
+                    btn.className = 'nav-pill px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-blue-100 hover:bg-white/10 flex items-center gap-1.5 shrink-0 transition';
+                    if (mobBtn) mobBtn.className = 'flex flex-col items-center justify-center py-1 px-2 rounded-xl text-slate-500 font-medium flex-1';
+                }
+            });
+
+            if (viewName === 'history') {
+                populateHistoryMonthFilter();
+                renderDateHistoryView();
+            }
+        }
+
+        function focusQuickAddForm() {
+            switchMainView('record');
+            resetForm();
+            document.getElementById('orderFormSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            document.getElementById('materialInput').focus();
+        }
+
+        function toggleMoreMenu() {
+            const dropdown = document.getElementById('moreMenuDropdown');
+            dropdown.classList.toggle('hidden');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(e) {
+            const btn = document.getElementById('moreMenuBtn');
+            const dd = document.getElementById('moreMenuDropdown');
+            if (btn && dd && !btn.contains(e.target) && !dd.contains(e.target)) {
+                dd.classList.add('hidden');
+            }
+        });
+
+        // Date Parsing Helper (D/M/YYYY -> timestamp for sorting)
+        function parseDateToTimestamp(dateStr) {
+            if (!dateStr || dateStr === '-') return 0;
+            if (dateStr.includes('/')) {
+                const parts = dateStr.split('/');
+                if (parts.length === 3) {
+                    const d = parseInt(parts[0], 10);
+                    const m = parseInt(parts[1], 10) - 1;
+                    const y = parseInt(parts[2], 10);
+                    return new Date(y, m, d).getTime();
+                }
+            }
+            const parsed = Date.parse(dateStr);
+            return isNaN(parsed) ? 0 : parsed;
+        }
+
+        // Populate Month/Year dropdown for Date History view
+        function populateHistoryMonthFilter() {
+            const select = document.getElementById('historyMonthFilter');
+            const current = select.value;
+            const monthSet = new Set();
+
+            orders.forEach(o => {
+                if (o.status === 'ຊື້ແລ້ວ' && o.date && o.date !== '-' && o.date.includes('/')) {
+                    const parts = o.date.split('/');
+                    if (parts.length === 3) {
+                        const m = parts[1].padStart(2, '0');
+                        const y = parts[2];
+                        monthSet.add(`${m}/${y}`);
+                    }
+                }
+            });
+
+            const sortedMonths = [...monthSet].sort((a, b) => {
+                const [ma, ya] = a.split('/').map(Number);
+                const [mb, yb] = b.split('/').map(Number);
+                return (yb * 12 + mb) - (ya * 12 + ma);
+            });
+
+            select.innerHTML = '<option value="all">ທຸກເດືອນ / ປີ</option>';
+            sortedMonths.forEach(my => {
+                const opt = document.createElement('option');
+                opt.value = my;
+                opt.textContent = `ເດືອນ ${my}`;
+                select.appendChild(opt);
+            });
+
+            if (sortedMonths.includes(current)) select.value = current;
+        }
+
+        function clearHistoryFilters() {
+            document.getElementById('historySearchInput').value = '';
+            document.getElementById('historyMonthFilter').value = 'all';
+            document.getElementById('historyExactDateFilter').value = '';
+            renderDateHistoryView();
+        }
+
+        // Render Date History Timeline View (Grouped by ວັນທີ/ເດືອນ/ປີ)
+        function renderDateHistoryView() {
+            const container = document.getElementById('dateHistoryContainer');
+            const searchQ = (document.getElementById('historySearchInput').value || '').toLowerCase().trim();
+            const monthFilter = document.getElementById('historyMonthFilter').value;
+            const exactDateInput = document.getElementById('historyExactDateFilter').value;
+            const exactDateDisplay = exactDateInput ? formatDateToDisplay(exactDateInput) : '';
+
+            // Filter purchased/active items with dates
+            const validItems = orders.filter(o => {
+                if (o.status === 'ຍັງບໍ່ທັນຊື້' && (!o.date || o.date === '-')) return false;
+                const dStr = o.date || '-';
+                if (searchQ && !o.material.toLowerCase().includes(searchQ) && !(o.note && o.note.toLowerCase().includes(searchQ))) {
+                    return false;
+                }
+                if (exactDateDisplay && dStr !== exactDateDisplay) {
+                    return false;
+                }
+                if (monthFilter !== 'all' && dStr.includes('/')) {
+                    const parts = dStr.split('/');
+                    if (parts.length === 3) {
+                        const my = `${parts[1].padStart(2, '0')}/${parts[2]}`;
+                        if (my !== monthFilter) return false;
+                    }
+                }
+                return true;
+            });
+
+            if (validItems.length === 0) {
+                container.innerHTML = `
+                    <div class="py-12 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-300">
+                        <i class="ri-calendar-close-line text-3xl text-slate-400"></i>
+                        <p class="text-sm font-bold text-slate-700 mt-2">ບໍ່ພົບປະຫວັດການຊື້ໃນວັນທີ/ເດືອນທີ່ເລືອກ</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Group by date string
+            const groups = {};
+            validItems.forEach(item => {
+                const dKey = item.date || 'ບໍ່ລະບຸວັນທີ';
+                if (!groups[dKey]) groups[dKey] = [];
+                groups[dKey].push(item);
+            });
+
+            // Sort date keys descending (newest first)
+            const sortedDates = Object.keys(groups).sort((a, b) => parseDateToTimestamp(b) - parseDateToTimestamp(a));
+
+            container.innerHTML = '';
+            sortedDates.forEach(dateKey => {
+                const items = groups[dateKey];
+                const dayTotal = items.reduce((sum, i) => sum + ((Number(i.qty) || 0) * (Number(i.unitPrice) || 0)), 0);
+
+                const card = document.createElement('div');
+                card.className = 'rounded-2xl border border-slate-200 overflow-hidden bg-white shadow-2xs';
+
+                let rowsHtml = items.map((item, idx) => {
+                    const rowTotal = (Number(item.qty) || 0) * (Number(item.unitPrice) || 0);
+                    const catObj = BOQ_CATEGORIES.find(c => c.id === item.category);
+                    const catShort = catObj ? catObj.name.split('.')[0] : '';
+                    const payerColor = (item.payer && item.payer.includes('ວັນໂນລິດ'))
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : 'bg-blue-100 text-blue-800';
+
+                    return `
+                        <tr class="hover:bg-slate-50 border-t border-slate-100 text-xs sm:text-sm">
+                            <td class="py-2.5 px-3 text-center text-slate-400 text-xs">${idx + 1}</td>
+                            <td class="py-2.5 px-3 font-semibold text-slate-800">
+                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 mr-1.5">ໝວດ ${escapeHTML(catShort)}</span>
+                                ${escapeHTML(item.material)}
+                                ${item.note ? `<span class="text-xs text-slate-400 font-normal ml-1">(${escapeHTML(item.note)})</span>` : ''}
+                            </td>
+                            <td class="py-2.5 px-3 text-right font-bold text-slate-700 whitespace-nowrap">${formatNumber(item.qty)} ${escapeHTML(item.unit)}</td>
+                            <td class="py-2.5 px-3 text-right text-slate-500 text-xs whitespace-nowrap">${formatLAK(item.unitPrice)}</td>
+                            <td class="py-2.5 px-3 text-right font-bold text-primary-700 whitespace-nowrap">${formatLAK(rowTotal)}</td>
+                            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${payerColor}">${escapeHTML(item.payer)}</span>
+                            </td>
+                            <td class="py-2.5 px-3 text-center no-print">
+                                <button onclick="switchMainView('record'); editOrder('${item.id}');" class="text-blue-600 hover:bg-blue-50 p-1 rounded-lg" title="ແກ້ໄຂ">
+                                    <i class="ri-pencil-line"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                card.innerHTML = `
+                    <div class="bg-gradient-to-r from-slate-800 to-slate-700 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-primary-500 text-white px-2.5 py-1 rounded-lg text-xs font-bold flex items-center gap-1.5">
+                                <i class="ri-calendar-2-line"></i>
+                                <span>ວັນທີ: ${escapeHTML(dateKey)}</span>
+                            </span>
+                            <span class="text-xs text-slate-300">${items.length} ລາຍການ</span>
+                        </div>
+                        <div class="text-xs sm:text-sm font-bold text-emerald-300">
+                            ຍອດລວມມື້ນີ້: ${formatLAK(dayTotal)}
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-[11px] font-bold text-slate-500">
+                                    <th class="py-2 px-3 text-center w-10">#</th>
+                                    <th class="py-2 px-3">ວັດສະດຸ / ລາຍການທີ່ຊື້</th>
+                                    <th class="py-2 px-3 text-right">ຈຳນວນ</th>
+                                    <th class="py-2 px-3 text-right">ລາຄາ/ໜ່ວຍ</th>
+                                    <th class="py-2 px-3 text-right">ລາຄາລວມ</th>
+                                    <th class="py-2 px-3 text-center">ຜູ້ຈ່າຍ</th>
+                                    <th class="py-2 px-3 text-center w-12 no-print">ແກ້ໄຂ</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // =====================================================================
+        // GOOGLE SHEETS SYNC FUNCTIONS
+        // =====================================================================
+        function openGoogleSheetsModal() {
+            document.getElementById('googleSheetUrlInput').value = settings.googleSheetUrl || '';
+            document.getElementById('autoSyncSheetsCheckbox').checked = settings.autoSyncSheets !== false;
+            const modal = document.getElementById('googleSheetsModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeGoogleSheetsModal() {
+            const modal = document.getElementById('googleSheetsModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveGoogleSheetConfig() {
+            const url = document.getElementById('googleSheetUrlInput').value.trim();
+            const autoSync = document.getElementById('autoSyncSheetsCheckbox').checked;
+            settings.googleSheetUrl = url;
+            settings.autoSyncSheets = autoSync;
+            localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+            updateCloudStatusBadge();
+            showToast(url ? 'ບັນທຶກລິ້ງ Google Sheets ສຳເລັດ' : 'ລຶບການເຊື່ອມຕໍ່ Google Sheets ແລ້ວ');
+        }
+
+        function updateCloudStatusBadge(syncingState = null) {
+            const dot = document.getElementById('cloudStatusDot');
+            const text = document.getElementById('cloudStatusText');
+            if (!settings.googleSheetUrl) {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                text.textContent = 'Offline (ຍັງບໍ່ໄດ້ເຊື່ອມ Google Sheets)';
+                return;
+            }
+            if (syncingState === 'syncing') {
+                dot.className = 'w-2 h-2 rounded-full bg-blue-300 animate-ping';
+                text.textContent = 'ກຳລັງບັນທຶກຂຶ້ນ Google Sheets...';
+            } else if (syncingState === 'error') {
+                dot.className = 'w-2 h-2 rounded-full bg-red-400';
+                text.textContent = 'ເຊື່ອມຕໍ່ Google Sheets ຜິດພາດ';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+                text.textContent = 'ເຊື່ອມຕໍ່ Google Sheets ແລ້ວ';
+            }
+        }
+
+        function copyAppsScriptCode() {
+            const code = document.getElementById('appsScriptCodeBlock').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                showToast('ຄັດລອກໂຄ້ດ Apps Script ແລ້ວ! ນຳໄປວາງໃນ Google Sheets ໄດ້ເລີຍ');
+            });
+        }
+
+        async function syncToGoogleSheets(manualTrigger = false) {
+            if (!settings.googleSheetUrl) {
+                if (manualTrigger) showToast('ກະລຸນາໃສ່ລິ້ງ Google Apps Script URL ກ່ອນ', 'error');
+                return;
+            }
+            if (!manualTrigger && settings.autoSyncSheets === false) return;
+
+            updateCloudStatusBadge('syncing');
+
+            const rows = orders.map((o, idx) => {
+                const catObj = BOQ_CATEGORIES.find(c => c.id === o.category);
+                const catName = catObj ? catObj.name : 'XII. ລາຍການອື່ນໆ';
+                const qty = Number(o.qty) || 0;
+                const used = Number(o.usedQty) || 0;
+                const remain = Math.max(0, qty - used);
+                const total = qty * (Number(o.unitPrice) || 0);
+                return [
+                    idx + 1,
+                    catName,
+                    o.date || '-',
+                    o.material,
+                    qty,
+                    used,
+                    remain,
+                    o.unit,
+                    Number(o.unitPrice) || 0,
+                    total,
+                    o.status,
+                    o.payer,
+                    o.note || ''
+                ];
+            });
+
+            try {
+                await fetch(settings.googleSheetUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: 'syncAll', rows: rows })
+                });
+                updateCloudStatusBadge('ok');
+                if (manualTrigger) {
+                    showToast(`ສົ່ງຂໍ້ມູນ ${rows.length} ລາຍການຂຶ້ນ Google Sheets ສຳເລັດ!`);
+                }
+            } catch (err) {
+                console.error('Google Sheets sync error:', err);
+                updateCloudStatusBadge('error');
+                if (manualTrigger) showToast('ບໍ່ສາມາດເຊື່ອມຕໍ່ Google Sheets ໄດ້', 'error');
+            }
+        }
+
+        async function loadFromGoogleSheets() {
+            if (!settings.googleSheetUrl) {
+                showToast('ກະລຸນາໃສ່ລິ້ງ Google Apps Script URL ກ່ອນ', 'error');
+                return;
+            }
+            updateCloudStatusBadge('syncing');
+            try {
+                const res = await fetch(settings.googleSheetUrl);
+                const json = await res.json();
+                if (json.status === 'ok' && Array.isArray(json.data) && json.data.length > 1) {
+                    const sheetRows = json.data.slice(1); // skip header
+                    const imported = sheetRows.map((r, i) => {
+                        const catMatch = BOQ_CATEGORIES.find(c => c.name === r[1]);
+                        return {
+                            id: 'gs-' + Date.now() + '-' + i,
+                            category: catMatch ? catMatch.id : 'OTHER',
+                            date: String(r[2] || '-'),
+                            material: String(r[3] || ''),
+                            qty: Number(r[4]) || 0,
+                            usedQty: Number(r[5]) || 0,
+                            unit: String(r[7] || ''),
+                            unitPrice: Number(r[8]) || 0,
+                            status: String(r[10] || 'ຊື້ແລ້ວ'),
+                            payer: String(r[11] || 'ທ່ານ ສິງຫາ'),
+                            note: String(r[12] || '')
+                        };
+                    }).filter(item => item.material);
+
+                    if (imported.length > 0) {
+                        orders = imported;
+                        localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
+                        renderAll();
+                        updateCloudStatusBadge('ok');
+                        showToast(`ດຶງຂໍ້ມູນຈາກ Google Sheets ສຳເລັດ (${imported.length} ລາຍການ)`);
+                    }
+                } else {
+                    updateCloudStatusBadge('ok');
+                    showToast('ບໍ່ພົບຂໍ້ມູນໃນ Google Sheets', 'error');
+                }
+            } catch (err) {
+                console.error(err);
+                updateCloudStatusBadge('error');
+                showToast('ດຶງຂໍ້ມູນບໍ່ສຳເລັດ (ກວດສອບສິດການເຂົ້າເຖິງ Anyone ໃນ Apps Script)', 'error');
+            }
+        }
+
+        // Populate Category Select Dropdowns
+        function populateCategoryDropdowns() {
+            const formCatSelect = document.getElementById('categoryInput');
+            const filterCatSelect = document.getElementById('filterCategory');
+            const newCatSelect = document.getElementById('newCatCategory');
+
+            formCatSelect.innerHTML = '';
+            newCatSelect.innerHTML = '';
+            filterCatSelect.innerHTML = '<option value="all">ໝວດໝູ່: ທັງໝົດ 14 ໝວດ</option>';
+
+            BOQ_CATEGORIES.forEach(cat => {
+                [formCatSelect, filterCatSelect, newCatSelect].forEach(sel => {
+                    const opt = document.createElement('option');
+                    opt.value = cat.id;
+                    opt.textContent = cat.name;
+                    sel.appendChild(opt);
+                });
+            });
+        }
+
+        function updateMaterialSuggestionsByCategory() {
+            const selectedCat = document.getElementById('categoryInput').value;
+            const datalist = document.getElementById('materialSuggestions');
+            datalist.innerHTML = '';
+
+            catalogItems.filter(i => i.category === selectedCat).forEach(item => {
+                const opt = document.createElement('option');
+                opt.value = item.material;
+                datalist.appendChild(opt);
+            });
+        }
+
+        function autoFillUnitFromCatalog() {
+            const val = document.getElementById('materialInput').value.trim();
+            const match = catalogItems.find(i => i.material === val);
+            if (match && match.defaultUnit) {
+                document.getElementById('unitInput').value = match.defaultUnit;
+            }
+        }
+
+        function loadData() {
+            try {
+                const savedCatalog = localStorage.getItem(STORAGE_KEY_CATALOG);
+                const savedOrders = localStorage.getItem(STORAGE_KEY_ORDERS);
+                const savedSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
+                const savedBudgets = localStorage.getItem(STORAGE_KEY_BUDGETS);
+
+                catalogItems = savedCatalog ? JSON.parse(savedCatalog) : JSON.parse(JSON.stringify(DEFAULT_CATALOG_ITEMS));
+                if (!savedCatalog) saveCatalog();
+
+                orders = savedOrders ? JSON.parse(savedOrders) : buildInitialFullBOQDataset(catalogItems);
+                if (!savedOrders) saveOrders(false);
+
+                if (savedSettings) settings = { ...settings, ...JSON.parse(savedSettings) };
+                categoryBudgets = savedBudgets ? { ...DEFAULT_CATEGORY_BUDGETS, ...JSON.parse(savedBudgets) } : { ...DEFAULT_CATEGORY_BUDGETS };
+            } catch (e) {
+                catalogItems = JSON.parse(JSON.stringify(DEFAULT_CATALOG_ITEMS));
+                orders = buildInitialFullBOQDataset(catalogItems);
+                categoryBudgets = { ...DEFAULT_CATEGORY_BUDGETS };
+            }
+        }
+
+        function saveOrders(triggerCloudSync = true) {
+            localStorage.setItem(STORAGE_KEY_ORDERS, JSON.stringify(orders));
+            if (triggerCloudSync) {
+                syncToGoogleSheets(false);
+            }
+        }
+
+        function saveCatalog() {
+            localStorage.setItem(STORAGE_KEY_CATALOG, JSON.stringify(catalogItems));
+        }
+
+        function saveBudgetsToStorage() {
+            localStorage.setItem(STORAGE_KEY_BUDGETS, JSON.stringify(categoryBudgets));
+        }
+
+        function saveProjectSettings() {
+            settings.projectTitle = document.getElementById('projectTitleInput').value.trim() || 'ໂຄງການກໍ່ສ້າງຫ້ອງແຖວ 11 ຫ້ອງ';
+            localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+            showToast('ບັນທຶກຊື່ໂຄງການແລ້ວ');
+        }
+
+        function applySettingsUI() {
+            document.getElementById('projectTitleInput').value = settings.projectTitle;
+            updateCloudStatusBadge();
+        }
+
+        function formatLAK(amount) {
+            return '₭' + Math.round(Number(amount) || 0).toLocaleString('en-US');
+        }
+
+        function formatNumber(num) {
+            return Number(num || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+        }
+
+        function setDefaultTodayDate() {
+            document.getElementById('dateInput').value = new Date().toISOString().split('T')[0];
+        }
+
+        function formatDateToDisplay(dateStr) {
+            if (!dateStr || dateStr === '-') return '-';
+            if (dateStr.includes('/')) return dateStr;
+            const parts = dateStr.split('-');
+            if (parts.length === 3) {
+                return `${parseInt(parts[2], 10)}/${parseInt(parts[1], 10)}/${parts[0]}`;
+            }
+            return dateStr;
+        }
+
+        function formatDateToInput(dateStr) {
+            if (!dateStr || dateStr === '-') return new Date().toISOString().split('T')[0];
+            if (dateStr.includes('-')) return dateStr;
+            const parts = dateStr.split('/');
+            if (parts.length === 3) {
+                return `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
+            }
+            return new Date().toISOString().split('T')[0];
+        }
+
+        function calculateLiveTotal() {
+            const qty = parseFloat(document.getElementById('qtyInput').value) || 0;
+            const unitPrice = parseFloat(document.getElementById('unitPriceInput').value) || 0;
+            document.getElementById('liveTotalDisplay').textContent = formatLAK(qty * unitPrice);
+        }
+
+        function handleFormSubmit(event) {
+            event.preventDefault();
+
+            const editId = document.getElementById('editOrderId').value;
+            const category = document.getElementById('categoryInput').value;
+            const material = document.getElementById('materialInput').value.trim();
+            const rawDate = document.getElementById('dateInput').value;
+            const dateDisplay = rawDate ? formatDateToDisplay(rawDate) : '-';
+            const qty = parseFloat(document.getElementById('qtyInput').value) || 0;
+            const usedQty = parseFloat(document.getElementById('usedQtyInput').value) || 0;
+            const unit = document.getElementById('unitInput').value.trim();
+            const unitPrice = parseFloat(document.getElementById('unitPriceInput').value) || 0;
+            const status = document.getElementById('statusInput').value;
+            const payer = document.getElementById('payerInput').value.trim() || 'ຍັງບໍ່ທັນຈ່າຍ';
+            const note = document.getElementById('noteInput').value.trim();
+            const saveToCatalogFlag = document.getElementById('saveToCatalogCheckbox').checked;
+
+            if (!material || !unit) {
+                showToast('ກະລຸນາປ້ອນຂໍ້ມູນໃຫ້ຄົບຖ້ວນ', 'error');
+                return;
+            }
+
+            if (saveToCatalogFlag) {
+                const existsInCat = catalogItems.some(c => c.material.toLowerCase() === material.toLowerCase() && c.category === category);
+                if (!existsInCat) {
+                    catalogItems.push({ id: 'cat-custom-' + Date.now(), category, material, defaultUnit: unit });
+                    saveCatalog();
+                    updateMaterialSuggestionsByCategory();
+                }
+            }
+
+            if (editId) {
+                const index = orders.findIndex(o => o.id === editId);
+                if (index !== -1) {
+                    orders[index] = { ...orders[index], category, date: dateDisplay, material, qty, usedQty, unit, unitPrice, status, payer, note };
+                    showToast('ອັບເດດລາຍການສຳເລັດ');
+                }
+            } else {
+                orders.unshift({
+                    id: 'ord-' + Date.now(),
+                    category, date: dateDisplay, material, qty, usedQty, unit, unitPrice, status, payer, note
+                });
+                showToast('ບັນທຶກລາຍການໃໝ່ສຳເລັດ');
+            }
+
+            saveOrders(true);
+            resetForm();
+            renderAll();
+        }
+
+        function quickUseStock(id) {
+            const idx = orders.findIndex(o => o.id === id);
+            if (idx === -1) return;
+            const item = orders[idx];
+            const currentUsed = Number(item.usedQty) || 0;
+            const maxQty = Number(item.qty) || 0;
+
+            if (currentUsed >= maxQty) {
+                showToast('ວັດສະດຸລາຍການນີ້ຖືກເບີກໃຊ້ໝົດແລ້ວ!', 'error');
+                return;
+            }
+
+            orders[idx].usedQty = Math.min(maxQty, currentUsed + 1);
+            saveOrders(true);
+            renderAll();
+            showToast(`ຕັດສະຕັອກ "${item.material}" +1 ${item.unit} ແລ້ວ`);
+        }
+
+        function editOrder(id) {
+            const order = orders.find(o => o.id === id);
+            if (!order) return;
+
+            document.getElementById('editOrderId').value = order.id;
+            document.getElementById('categoryInput').value = order.category || 'I';
+            updateMaterialSuggestionsByCategory();
+            document.getElementById('materialInput').value = order.material;
+            document.getElementById('dateInput').value = formatDateToInput(order.date);
+            document.getElementById('qtyInput').value = order.qty || '';
+            document.getElementById('usedQtyInput').value = order.usedQty || 0;
+            document.getElementById('unitInput').value = order.unit;
+            document.getElementById('unitPriceInput').value = order.unitPrice || '';
+            document.getElementById('statusInput').value = order.status === 'ຍັງບໍ່ທັນຊື້' ? 'ຊື້ແລ້ວ' : order.status;
+            document.getElementById('payerInput').value = order.payer === 'ຍັງບໍ່ທັນຈ່າຍ' ? 'ທ່ານ ສິງຫາ' : order.payer;
+            document.getElementById('noteInput').value = order.note || '';
+
+            calculateLiveTotal();
+
+            document.getElementById('formTitle').textContent = order.status === 'ຍັງບໍ່ທັນຊື້'
+                ? 'ບັນທຶກການຊື້ / ຈ່າຍຄ່າແຮງງານ'
+                : 'ແກ້ໄຂລາຍການ';
+            document.getElementById('formIconBadge').innerHTML = '<i class="ri-edit-line text-base"></i>';
+            document.getElementById('formIconBadge').className = 'w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center text-sm';
+            document.getElementById('submitBtn').innerHTML = '<i class="ri-check-line"></i><span>ບັນທຶກການແກ້ໄຂ</span>';
+            document.getElementById('submitBtn').className = 'flex-1 bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 text-sm';
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
+
+            document.getElementById('orderFormSection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function resetForm() {
+            document.getElementById('orderForm').reset();
+            document.getElementById('editOrderId').value = '';
+            document.getElementById('usedQtyInput').value = 0;
+            document.getElementById('saveToCatalogCheckbox').checked = true;
+            setDefaultTodayDate();
+            document.getElementById('statusInput').value = 'ຊື້ແລ້ວ';
+            document.getElementById('payerInput').value = 'ທ່ານ ສິງຫາ';
+            document.getElementById('liveTotalDisplay').textContent = '₭0';
+
+            document.getElementById('formTitle').textContent = 'ບັນທຶກການຊື້ວັດສະດຸ / ຄ່າແຮງງານ';
+            document.getElementById('formIconBadge').innerHTML = '<i class="ri-add-line text-base"></i>';
+            document.getElementById('formIconBadge').className = 'w-7 h-7 rounded-lg bg-primary-600 text-white flex items-center justify-center text-sm';
+            document.getElementById('submitBtn').innerHTML = '<i class="ri-save-3-line"></i><span>ບັນທຶກຂໍ້ມູນ</span>';
+            document.getElementById('submitBtn').className = 'flex-1 bg-primary-600 hover:bg-primary-700 text-white font-bold px-4 py-2 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 text-sm';
+            document.getElementById('cancelEditBtn').classList.add('hidden');
+        }
+
+        function deleteOrder(id) {
+            const order = orders.find(o => o.id === id);
+            if (!order) return;
+
+            openModal('ລົບລາຍການ', `ຕ້ອງການລົບ "${order.material}" ແທ້ບໍ່?`, () => {
+                orders = orders.filter(o => o.id !== id);
+                saveOrders(true);
+                if (document.getElementById('editOrderId').value === id) resetForm();
+                renderAll();
+                showToast('ລົບລາຍການສຳເລັດ');
+            });
+        }
+
+        function restoreDefaultBOQData() {
+            openModal('ຣີເຊັດຂໍ້ມູນເລີ່ມຕົ້ນ', 'ໂຫຼດລາຍຊື່ວັດສະດຸ ແລະ ປະຫວັດ 71 ລາຍການເດີມຄືນໃໝ່?', () => {
+                catalogItems = JSON.parse(JSON.stringify(DEFAULT_CATALOG_ITEMS));
+                orders = buildInitialFullBOQDataset(catalogItems);
+                categoryBudgets = { ...DEFAULT_CATEGORY_BUDGETS };
+                saveCatalog();
+                saveOrders(true);
+                saveBudgetsToStorage();
+                updateMaterialSuggestionsByCategory();
+                resetForm();
+                renderAll();
+                showToast('ໂຫຼດຂໍ້ມູນຄືນໃໝ່ສຳເລັດ');
+            });
+        }
+
+        // Catalog Manager
+        function openCatalogModal() {
+            renderCatalogList();
+            document.getElementById('catalogModal').classList.remove('hidden');
+            document.getElementById('catalogModal').classList.add('flex');
+        }
+        function closeCatalogModal() {
+            document.getElementById('catalogModal').classList.add('hidden');
+            document.getElementById('catalogModal').classList.remove('flex');
+        }
+        function handleAddCatalogItem(event) {
+            event.preventDefault();
+            const category = document.getElementById('newCatCategory').value;
+            const material = document.getElementById('newCatMaterial').value.trim();
+            const defaultUnit = document.getElementById('newCatUnit').value.trim();
+            const alsoAddToTable = document.getElementById('alsoAddToBoqTable').checked;
+            if (!material || !defaultUnit) return;
+
+            catalogItems.unshift({ id: 'cat-' + Date.now(), category, material, defaultUnit });
+            saveCatalog();
+            updateMaterialSuggestionsByCategory();
+
+            if (alsoAddToTable) {
+                orders.unshift({
+                    id: 'boq-new-' + Date.now(), category, date: '-', material,
+                    qty: 0, usedQty: 0, unit: defaultUnit, unitPrice: 0,
+                    status: 'ຍັງບໍ່ທັນຊື້', payer: 'ຍັງບໍ່ທັນຈ່າຍ', note: ''
+                });
+                saveOrders(true);
+                renderAll();
+            }
+
+            document.getElementById('newCatMaterial').value = '';
+            document.getElementById('newCatUnit').value = '';
+            renderCatalogList();
+            showToast(`ເພີ່ມ "${material}" ສຳເລັດ`);
+        }
+
+        function selectCatalogItemForOrder(catId) {
+            const item = catalogItems.find(c => c.id === catId);
+            if (!item) return;
+            switchMainView('record');
+            resetForm();
+            document.getElementById('categoryInput').value = item.category;
+            updateMaterialSuggestionsByCategory();
+            document.getElementById('materialInput').value = item.material;
+            document.getElementById('unitInput').value = item.defaultUnit;
+            closeCatalogModal();
+            document.getElementById('qtyInput').focus();
+        }
+
+        function deleteCatalogItem(catId) {
+            catalogItems = catalogItems.filter(c => c.id !== catId);
+            saveCatalog();
+            updateMaterialSuggestionsByCategory();
+            renderCatalogList();
+        }
+
+        function renderCatalogList() {
+            const container = document.getElementById('catalogListContainer');
+            const query = (document.getElementById('catalogSearchInput').value || '').toLowerCase().trim();
+            const filtered = catalogItems.filter(c => !query || c.material.toLowerCase().includes(query));
+            document.getElementById('catalogCountLabel').textContent = `${filtered.length} / ${catalogItems.length} ລາຍຊື່`;
+            container.innerHTML = '';
+
+            filtered.forEach(item => {
+                const catObj = BOQ_CATEGORIES.find(c => c.id === item.category);
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-white';
+                row.innerHTML = `
+                    <div class="min-w-0 flex-1">
+                        <div class="text-xs font-bold text-slate-800 truncate">${escapeHTML(item.material)}</div>
+                        <div class="text-[11px] text-slate-500">${escapeHTML(catObj ? catObj.name : item.category)} • <strong>${escapeHTML(item.defaultUnit)}</strong></div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="selectCatalogItemForOrder('${item.id}')" class="px-2.5 py-1 rounded-lg bg-primary-600 text-white text-xs font-semibold">ເລືອກ</button>
+                        <button type="button" onclick="deleteCatalogItem('${item.id}')" class="p-1 text-red-500"><i class="ri-delete-bin-line"></i></button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        // Budget Modal
+        function openBudgetModal() {
+            const list = document.getElementById('budgetInputsList');
+            list.innerHTML = '';
+            BOQ_CATEGORIES.forEach(cat => {
+                const currentVal = categoryBudgets[cat.id] || 0;
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200';
+                row.innerHTML = `
+                    <span class="text-xs font-bold text-slate-700">${escapeHTML(cat.name)}</span>
+                    <input type="number" step="any" min="0" data-cat-budget="${cat.id}" value="${currentVal}"
+                        oninput="updateModalBudgetPreview()"
+                        class="w-40 rounded-lg border border-slate-300 bg-white px-3 py-1 text-sm font-semibold text-right">
+                `;
+                list.appendChild(row);
+            });
+            updateModalBudgetPreview();
+            document.getElementById('budgetModal').classList.remove('hidden');
+            document.getElementById('budgetModal').classList.add('flex');
+        }
+        function updateModalBudgetPreview() {
+            let sum = 0;
+            document.querySelectorAll('[data-cat-budget]').forEach(inp => sum += parseFloat(inp.value) || 0);
+            document.getElementById('modalTotalBudgetPreview').textContent = formatLAK(sum);
+        }
+        function saveCategoryBudgets() {
+            document.querySelectorAll('[data-cat-budget]').forEach(inp => {
+                categoryBudgets[inp.getAttribute('data-cat-budget')] = parseFloat(inp.value) || 0;
+            });
+            saveBudgetsToStorage();
+            closeBudgetModal();
+            renderAll();
+            showToast('ບັນທຶກງົບປະມານສຳເລັດ');
+        }
+        function closeBudgetModal() {
+            document.getElementById('budgetModal').classList.add('hidden');
+            document.getElementById('budgetModal').classList.remove('flex');
+        }
+
+        // JSON Backup & Restore
+        function exportBackupJSON() {
+            const payload = { version: '4.0', exportedAt: new Date().toISOString(), settings, categoryBudgets, catalogItems, orders };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `BOQ_Backup_11Rooms_${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('ສົ່ງອອກໄຟລ໌ JSON ສຳເລັດ');
+        }
+
+        function importBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (!data.orders || !Array.isArray(data.orders)) throw new Error('Invalid');
+                    orders = data.orders;
+                    if (data.catalogItems) catalogItems = data.catalogItems;
+                    if (data.settings) settings = { ...settings, ...data.settings };
+                    if (data.categoryBudgets) categoryBudgets = { ...DEFAULT_CATEGORY_BUDGETS, ...data.categoryBudgets };
+                    saveOrders(true);
+                    saveCatalog();
+                    saveBudgetsToStorage();
+                    localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+                    applySettingsUI();
+                    renderAll();
+                    showToast(`ກູ້ຄືນຂໍ້ມູນສຳເລັດ (${orders.length} ລາຍການ)`);
+                } catch (err) {
+                    showToast('ໄຟລ໌ JSON ບໍ່ຖືກຕ້ອງ', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function setStatusTab(tab) {
+            activeStatusTab = tab;
+            const inactiveClass = 'status-tab px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-slate-100 text-slate-600 hover:bg-slate-200';
+            const activeClass = 'status-tab px-3 py-1.5 rounded-xl text-xs font-bold transition bg-primary-600 text-white';
+            const laborInactiveClass = 'status-tab px-3 py-1.5 rounded-xl text-xs font-semibold transition bg-amber-50 text-amber-800 border border-amber-200/70';
+            const laborActiveClass = 'status-tab px-3 py-1.5 rounded-xl text-xs font-bold transition bg-amber-600 text-white';
+
+            document.getElementById('tab-all').className = tab === 'all' ? activeClass : inactiveClass;
+            document.getElementById('tab-purchased').className = tab === 'ຊື້ແລ້ວ' ? activeClass : inactiveClass;
+            document.getElementById('tab-labor').className = tab === 'labor_only' ? laborActiveClass : laborInactiveClass;
+            document.getElementById('tab-pending').className = tab === 'ຍັງບໍ່ທັນຊື້' ? activeClass : inactiveClass;
+            document.getElementById('tab-instock').className = tab === 'in_stock' ? activeClass : inactiveClass;
+
+            renderTable();
+        }
+
+        function filterByCategoryCard(catId) {
+            switchMainView('record');
+            document.getElementById('filterCategory').value = catId;
+            renderTable();
+        }
+
+        function renderAll() {
+            updatePayerFilterOptions();
+            updateDashboardStats();
+            renderCategorySummaryGrid();
+            renderTable();
+            if (activeMainView === 'history') renderDateHistoryView();
+        }
+
+        function updatePayerFilterOptions() {
+            const filterPayer = document.getElementById('filterPayer');
+            const currentVal = filterPayer.value;
+            const payers = [...new Set(orders.map(o => o.payer).filter(Boolean))];
+            filterPayer.innerHTML = '<option value="all">ຜູ້ຈ່າຍເງິນ: ທັງໝົດ</option>';
+            payers.forEach(p => {
+                const opt = document.createElement('option');
+                opt.value = p;
+                opt.textContent = p;
+                filterPayer.appendChild(opt);
+            });
+            if (payers.includes(currentVal)) filterPayer.value = currentVal;
+        }
+
+        function isLaborOrder(o) {
+            return o.category === 'XI' || (o.material && (o.material.includes('ຄ່າແຮງ') || o.material.includes('ຄ່າເເຮງ')));
+        }
+
+        function updateDashboardStats() {
+            let grandTotal = 0, materialTotal = 0, laborTotal = 0, laborItemsCount = 0;
+            let singhaTotal = 0, singhaCount = 0, vannolithTotal = 0, vannolithCount = 0;
+            let purchasedCount = 0, pendingCount = 0, inStockCount = 0;
+
+            orders.forEach(o => {
+                const qty = Number(o.qty) || 0;
+                const used = Number(o.usedQty) || 0;
+                const rowTotal = qty * (Number(o.unitPrice) || 0);
+                const laborFlag = isLaborOrder(o);
+
+                if (laborFlag) laborItemsCount++;
+
+                if (o.status === 'ຊື້ແລ້ວ') {
+                    purchasedCount++;
+                    grandTotal += rowTotal;
+                    if (laborFlag) laborTotal += rowTotal;
+                    else materialTotal += rowTotal;
+                    if (!laborFlag && qty - used > 0) inStockCount++;
+                } else {
+                    pendingCount++;
+                }
+
+                if (o.payer && o.payer.includes('ສິງຫາ') && o.status === 'ຊື້ແລ້ວ') {
+                    singhaTotal += rowTotal;
+                    singhaCount++;
+                } else if (o.payer && o.payer.includes('ວັນໂນລິດ') && o.status === 'ຊື້ແລ້ວ') {
+                    vannolithTotal += rowTotal;
+                    vannolithCount++;
+                }
+            });
+
+            const totalItems = orders.length;
+            const pct = totalItems > 0 ? Math.round((purchasedCount / totalItems) * 100) : 0;
+            const totalBudget = Object.values(categoryBudgets).reduce((a, b) => a + (Number(b) || 0), 0);
+            const variance = totalBudget - grandTotal;
+
+            document.getElementById('statGrandTotal').textContent = formatLAK(grandTotal);
+            document.getElementById('statPerRoomText').textContent = `ສະເລ່ຍ ${formatLAK(grandTotal / 11)} / ຫ້ອງ`;
+            document.getElementById('statMaterialTotal').textContent = formatLAK(materialTotal);
+            document.getElementById('statLaborTotal').textContent = formatLAK(laborTotal);
+
+            document.getElementById('statProgressCount').textContent = `${purchasedCount} / ${totalItems}`;
+            document.getElementById('statProgressBar').style.width = `${pct}%`;
+            document.getElementById('statPurchasedLabel').textContent = `${pct}%`;
+
+            const combinedPartners = singhaTotal + vannolithTotal;
+            const halfShare = combinedPartners / 2;
+
+            document.getElementById('statPayerSingha').textContent = formatLAK(singhaTotal);
+            document.getElementById('statPayerSinghaCount').textContent = `${singhaCount} ລາຍການ`;
+
+            document.getElementById('statPayerVannolith').textContent = formatLAK(vannolithTotal);
+            document.getElementById('statPayerVannolithCount').textContent = `${vannolithCount} ລາຍການ`;
+
+            const singhaDiff = singhaTotal - halfShare;
+            const vannolithDiff = vannolithTotal - halfShare;
+
+            document.getElementById('singhaBalanceBadge').textContent = singhaDiff >= 0 ? `ຈ່າຍເກີນ +${formatLAK(singhaDiff)}` : `ຈ່າຍຫຼຸດ -${formatLAK(Math.abs(singhaDiff))}`;
+            document.getElementById('vannolithBalanceBadge').textContent = vannolithDiff >= 0 ? `ຈ່າຍເກີນ +${formatLAK(vannolithDiff)}` : `ຈ່າຍຫຼຸດ -${formatLAK(Math.abs(vannolithDiff))}`;
+
+            document.getElementById('settleCombinedTotal').textContent = formatLAK(combinedPartners);
+            document.getElementById('settleHalfShare').textContent = formatLAK(halfShare);
+
+            const settleActionEl = document.getElementById('settleActionText');
+            if (singhaDiff > 0) {
+                settleActionEl.textContent = `ທ່ານ ວັນໂນລິດ ຊຳລະຄືນໃຫ້ ທ່ານ ສິງຫາ ${formatLAK(singhaDiff)}`;
+            } else if (vannolithDiff > 0) {
+                settleActionEl.textContent = `ທ່ານ ສິງຫາ ຊຳລະຄືນໃຫ້ ທ່ານ ວັນໂນລິດ ${formatLAK(vannolithDiff)}`;
+            } else {
+                settleActionEl.textContent = 'ດຸ່ນດ່ຽງກັນແລ້ວ (₭0)';
+            }
+
+            document.getElementById('summaryBudgetSet').textContent = formatLAK(totalBudget);
+            document.getElementById('summaryActualSpent').textContent = formatLAK(grandTotal);
+            const varEl = document.getElementById('summaryBudgetVariance');
+            varEl.textContent = variance >= 0 ? `ເຫຼືອ ${formatLAK(variance)}` : `ເກີນ ${formatLAK(Math.abs(variance))}`;
+            varEl.className = `text-sm sm:text-base font-bold ${variance >= 0 ? 'text-emerald-600' : 'text-red-600'}`;
+
+            document.getElementById('countTabAll').textContent = totalItems;
+            document.getElementById('countTabPurchased').textContent = purchasedCount;
+            document.getElementById('countTabLabor').textContent = laborItemsCount;
+            document.getElementById('countTabPending').textContent = pendingCount;
+            document.getElementById('countTabInStock').textContent = inStockCount;
+        }
+
+        function renderCategorySummaryGrid() {
+            const grid = document.getElementById('categorySummaryGrid');
+            grid.innerHTML = '';
+
+            BOQ_CATEGORIES.forEach(cat => {
+                const catOrders = orders.filter(o => (o.category || 'OTHER') === cat.id);
+                const purchased = catOrders.filter(o => o.status === 'ຊື້ແລ້ວ');
+                const spent = purchased.reduce((acc, o) => acc + (Number(o.qty) || 0) * (Number(o.unitPrice) || 0), 0);
+                const budget = Number(categoryBudgets[cat.id]) || 0;
+                const budgetPct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : 0;
+                const isOverBudget = budget > 0 && spent > budget;
+
+                const card = document.createElement('div');
+                card.onclick = () => filterByCategoryCard(cat.id);
+                card.className = 'cursor-pointer rounded-xl border border-slate-200 hover:border-primary-400 p-3.5 transition bg-slate-50/40';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-800 line-clamp-1">${escapeHTML(cat.name)}</span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 shrink-0">${purchased.length}/${catOrders.length}</span>
+                    </div>
+                    <div class="mt-2 space-y-1">
+                        <div class="flex items-baseline justify-between">
+                            <span class="text-sm font-bold ${isOverBudget ? 'text-red-600' : 'text-primary-700'}">${formatLAK(spent)}</span>
+                            <span class="text-[11px] text-slate-500">ງົບ: ${formatLAK(budget)}</span>
+                        </div>
+                        <div class="w-full bg-slate-200/70 rounded-full h-1.5 overflow-hidden">
+                            <div class="${isOverBudget ? 'bg-red-500' : 'bg-primary-600'} h-1.5 rounded-full" style="width: ${budgetPct}%"></div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('boqTableBody');
+            const emptyState = document.getElementById('emptyState');
+            const searchQuery = document.getElementById('searchInput').value.toLowerCase().trim();
+            const catFilter = document.getElementById('filterCategory').value;
+            const payerFilter = document.getElementById('filterPayer').value;
+            const groupByCategory = document.getElementById('groupByCategoryToggle').checked;
+
+            const filteredOrders = orders.filter(o => {
+                const qty = Number(o.qty) || 0;
+                const used = Number(o.usedQty) || 0;
+                const matchesTab = activeStatusTab === 'all' ||
+                    (activeStatusTab === 'labor_only' ? isLaborOrder(o) :
+                    (activeStatusTab === 'in_stock' ? (o.status === 'ຊື້ແລ້ວ' && !isLaborOrder(o) && (qty - used > 0)) : o.status === activeStatusTab));
+                const matchesSearch = !searchQuery ||
+                    o.material.toLowerCase().includes(searchQuery) ||
+                    (o.note && o.note.toLowerCase().includes(searchQuery)) ||
+                    (o.date && o.date.toLowerCase().includes(searchQuery)) ||
+                    (o.payer && o.payer.toLowerCase().includes(searchQuery));
+                const matchesCat = catFilter === 'all' || (o.category || 'OTHER') === catFilter;
+                const matchesPayer = payerFilter === 'all' || o.payer === payerFilter;
+                return matchesTab && matchesSearch && matchesCat && matchesPayer;
+            });
+
+            tbody.innerHTML = '';
+
+            if (filteredOrders.length === 0) {
+                emptyState.classList.remove('hidden');
+                document.getElementById('tableFooterQty').textContent = '0';
+                document.getElementById('tableFooterUsed').textContent = '0';
+                document.getElementById('tableFooterRemain').textContent = '0';
+                document.getElementById('tableFooterTotal').textContent = '₭0';
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            let sumQty = 0, sumUsed = 0, sumRemain = 0, sumTotal = 0, globalRowIndex = 0;
+
+            if (groupByCategory) {
+                BOQ_CATEGORIES.forEach(cat => {
+                    const groupItems = filteredOrders.filter(o => (o.category || 'OTHER') === cat.id);
+                    if (groupItems.length === 0) return;
+
+                    const catTotal = groupItems.reduce((acc, item) => acc + (Number(item.qty) || 0) * (Number(item.unitPrice) || 0), 0);
+                    const catBudget = Number(categoryBudgets[cat.id]) || 0;
+                    const isLaborCat = cat.id === 'XI' || cat.id === 'VII';
+
+                    const catHeaderRow = document.createElement('tr');
+                    catHeaderRow.className = isLaborCat ? 'bg-amber-50/90 border-y border-amber-200/80' : 'bg-blue-50/90 border-y border-blue-200/80';
+                    catHeaderRow.innerHTML = `
+                        <td colspan="12" class="py-2 px-4">
+                            <div class="flex flex-wrap items-center justify-between gap-1">
+                                <div>
+                                    <span class="font-bold ${isLaborCat ? 'text-amber-900' : 'text-primary-900'} text-xs sm:text-sm">${escapeHTML(cat.name)}</span>
+                                    <span class="ml-2 text-xs bg-white px-2 py-0.5 rounded-full border font-medium">${groupItems.length} ລາຍການ</span>
+                                </div>
+                                <div class="text-xs font-bold ${isLaborCat ? 'text-amber-800' : 'text-primary-800'}">
+                                    ຈ່າຍຈິງ: ${formatLAK(catTotal)} <span class="text-slate-500 font-normal">/ ງົບ: ${formatLAK(catBudget)}</span>
+                                </div>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(catHeaderRow);
+
+                    groupItems.forEach(order => {
+                        globalRowIndex++;
+                        const qty = Number(order.qty) || 0;
+                        const used = Number(order.usedQty) || 0;
+                        const remain = Math.max(0, qty - used);
+                        const rowTotal = qty * (Number(order.unitPrice) || 0);
+                        sumQty += qty; sumUsed += used; sumRemain += remain; sumTotal += rowTotal;
+                        tbody.appendChild(createOrderRowElement(order, globalRowIndex, rowTotal));
+                    });
+                });
+            } else {
+                filteredOrders.forEach((order, idx) => {
+                    const qty = Number(order.qty) || 0;
+                    const used = Number(order.usedQty) || 0;
+                    const remain = Math.max(0, qty - used);
+                    const rowTotal = qty * (Number(order.unitPrice) || 0);
+                    sumQty += qty; sumUsed += used; sumRemain += remain; sumTotal += rowTotal;
+                    tbody.appendChild(createOrderRowElement(order, idx + 1, rowTotal));
+                });
+            }
+
+            document.getElementById('tableFooterQty').textContent = formatNumber(sumQty);
+            document.getElementById('tableFooterUsed').textContent = formatNumber(sumUsed);
+            document.getElementById('tableFooterRemain').textContent = formatNumber(sumRemain);
+            document.getElementById('tableFooterTotal').textContent = formatLAK(sumTotal);
+        }
+
+        function createOrderRowElement(order, rowNum, rowTotal) {
+            const isPending = order.status === 'ຍັງບໍ່ທັນຊື້';
+            const laborFlag = isLaborOrder(order);
+            const qty = Number(order.qty) || 0;
+            const used = Number(order.usedQty) || 0;
+            const remain = Math.max(0, qty - used);
+
+            const statusBadge = order.status === 'ຊື້ແລ້ວ'
+                ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">${laborFlag ? 'ຈ່າຍແລ້ວ' : 'ຊື້ແລ້ວ'}</span>`
+                : order.status === 'ກຳລັງສັ່ງຊື້'
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">${laborFlag ? 'ມັດຈຳ' : 'ສັ່ງຊື້'}</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-200/80 text-slate-600">${laborFlag ? 'ຍັງບໍ່ຈ່າຍ' : 'ຍັງບໍ່ຊື້'}</span>`;
+
+            let payerBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">${escapeHTML(order.payer)}</span>`;
+            if (order.payer && order.payer.includes('ສິງຫາ')) {
+                payerBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-800">${escapeHTML(order.payer)}</span>`;
+            } else if (order.payer && order.payer.includes('ວັນໂນລິດ')) {
+                payerBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800">${escapeHTML(order.payer)}</span>`;
+            }
+
+            const tr = document.createElement('tr');
+            tr.className = isPending ? 'bg-slate-50/40 hover:bg-blue-50/40 transition-colors' : 'hover:bg-blue-50/40 transition-colors';
+
+            tr.innerHTML = `
+                <td class="py-2.5 px-2.5 text-center font-medium text-slate-500 text-xs">${rowNum}</td>
+                <td class="py-2.5 px-2.5 whitespace-nowrap text-xs font-semibold ${order.date && order.date !== '-' ? 'text-primary-800' : 'text-slate-400'}">${escapeHTML(order.date || '-')}</td>
+                <td class="py-2.5 px-3 font-semibold ${isPending ? 'text-slate-600' : 'text-slate-800'}">
+                    <div class="flex items-center gap-1.5">
+                        ${laborFlag ? '<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-amber-100 text-amber-800 shrink-0">ຄ່າແຮງ</span>' : ''}
+                        <span>${escapeHTML(order.material)}</span>
+                    </div>
+                    ${order.note ? `<div class="text-[11px] font-normal text-slate-400 mt-0.5">${escapeHTML(order.note)}</div>` : ''}
+                </td>
+                <td class="py-2.5 px-2.5 text-right font-bold ${isPending ? 'text-slate-400' : 'text-slate-800'}">${qty > 0 ? formatNumber(qty) : '-'}</td>
+                <td class="py-2.5 px-2.5 text-right font-semibold text-amber-700">${(!laborFlag && qty > 0) ? formatNumber(used) : '-'}</td>
+                <td class="py-2.5 px-2.5 text-right font-bold ${remain > 0 ? 'text-emerald-700' : 'text-slate-400'}">${(!laborFlag && qty > 0) ? formatNumber(remain) : '-'}</td>
+                <td class="py-2.5 px-2.5 text-center"><span class="bg-slate-100 text-slate-700 text-[11px] font-medium px-2 py-0.5 rounded">${escapeHTML(order.unit)}</span></td>
+                <td class="py-2.5 px-2.5 text-right text-slate-600 text-xs">${order.unitPrice > 0 ? formatLAK(order.unitPrice) : '-'}</td>
+                <td class="py-2.5 px-3 text-right font-bold ${isPending ? 'text-slate-400' : (laborFlag ? 'text-amber-700' : 'text-primary-700')}">${rowTotal > 0 ? formatLAK(rowTotal) : '₭0'}</td>
+                <td class="py-2.5 px-2.5 text-center whitespace-nowrap">${statusBadge}</td>
+                <td class="py-2.5 px-2.5 text-center whitespace-nowrap">${payerBadge}</td>
+                <td class="py-2.5 px-2.5 text-center whitespace-nowrap no-print">
+                    <div class="inline-flex items-center gap-1">
+                        ${(!isPending && !laborFlag && remain > 0) ? `
+                            <button onclick="quickUseStock('${order.id}')" class="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white border border-amber-200 transition text-[11px] font-bold">+1 ໃຊ້</button>
+                        ` : ''}
+                        <button onclick="editOrder('${order.id}')" class="px-2 py-1 rounded-lg ${isPending ? 'bg-primary-50 text-primary-700 hover:bg-primary-600 hover:text-white border border-primary-200' : 'text-blue-600 hover:bg-blue-100'} transition text-xs font-semibold flex items-center gap-1">
+                            <i class="${isPending ? 'ri-shopping-cart-2-line' : 'ri-pencil-line'}"></i>
+                            ${isPending ? `<span>${laborFlag ? 'ຈ່າຍ' : 'ຊື້'}</span>` : ''}
+                        </button>
+                        <button onclick="deleteOrder('${order.id}')" class="p-1.5 rounded-lg text-red-500 hover:bg-red-100 transition"><i class="ri-delete-bin-line text-sm"></i></button>
+                    </div>
+                </td>
+            `;
+            return tr;
+        }
+
+        function exportToCSV() {
+            if (orders.length === 0) return showToast('ບໍ່ມີຂໍ້ມູນສຳລັບສົ່ງອອກ', 'error');
+            const headers = ['ລ/ດ', 'ໝວດໝູ່ງານ', 'ປະເພດ', 'ວັນ/ເດືອນ/ປີ', 'ລາຍການວັດສະດຸ/ຄ່າແຮງງານ', 'ຈຳນວນ', 'ເບີກໃຊ້ແລ້ວ', 'ຄົງເຫຼືອ', 'ຫົວໜ່ວຍ', 'ລາຄາຕໍ່ໜ່ວຍ (₭)', 'ລາຄາລວມ (₭)', 'ສະຖານະ', 'ຜູ້ຈ່າຍເງິນ', 'ໝາຍເຫດ'];
+            const rows = orders.map((o, idx) => {
+                const catObj = BOQ_CATEGORIES.find(c => c.id === o.category);
+                const catName = catObj ? catObj.name : 'XII. ລາຍການອື່ນໆ';
+                const qty = Number(o.qty) || 0;
+                const used = Number(o.usedQty) || 0;
+                return [
+                    idx + 1, `"${catName}"`, `"${isLaborOrder(o) ? 'ຄ່າແຮງງານ' : 'ວັດສະດຸ'}"`,
+                    `"${o.date || '-'}"`, `"${o.material.replace(/"/g, '""')}"`,
+                    qty, used, Math.max(0, qty - used), `"${o.unit}"`, o.unitPrice, qty * (Number(o.unitPrice) || 0),
+                    `"${o.status}"`, `"${o.payer}"`, `"${(o.note || '').replace(/"/g, '""')}"`
+                ].join(',');
+            });
+            const blob = new Blob(['﻿' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `BOQ_11Rooms_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('ສົ່ງອອກໄຟລ໌ Excel (CSV) ສຳເລັດ');
+        }
+
+        function openModal(title, message, onConfirm) {
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+            pendingModalAction = onConfirm;
+            document.getElementById('confirmModal').classList.remove('hidden');
+            document.getElementById('confirmModal').classList.add('flex');
+            document.getElementById('modalConfirmBtn').onclick = function () {
+                if (typeof pendingModalAction === 'function') pendingModalAction();
+                closeModal();
+            };
+        }
+        function closeModal() {
+            document.getElementById('confirmModal').classList.add('hidden');
+            document.getElementById('confirmModal').classList.remove('flex');
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const bgColor = type === 'error' ? 'bg-red-600' : 'bg-slate-800';
+            toast.className = `${bgColor} text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 text-xs sm:text-sm font-medium transition-all duration-300`;
+            toast.innerHTML = `<i class="${type === 'error' ? 'ri-error-warning-line text-red-200' : 'ri-checkbox-circle-line text-emerald-400'} text-lg"></i><span>${escapeHTML(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function escapeHTML(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
